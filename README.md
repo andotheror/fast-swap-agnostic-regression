@@ -46,7 +46,7 @@ Optimizing $N$ against any deterministic bound $A\geq 1+\lambda B^2+\Gamma_T(\la
 
 **Corollary (Nonparametric sequential-entropy rates).** If uniformly over buckets $\log\mathcal N_2(\beta,\mathcal G_i,n)\leq C\beta^{-p}$, there is a forecaster attaining, with probability at least $1-\delta$,
 
-$$\mathrm{SwapReg}_T(\ell,\mathcal H) = \widetilde O\\!\bigl(T^{q(p)} + \log(1/\delta)\bigr),\qquad q(p)=\begin{cases}(p+1)/(p+3),&0<p\leq 2,\\\\(2p-1)/(2p+1),&p\geq 2.\end{cases}$$
+$$\mathrm{SwapReg}_T(\ell,\mathcal H) = \widetilde O\\!\bigl(T^{q(p)} + \log(1/\delta)\bigr),\qquad q(p)=\begin{cases}(p+1)/(p+3),&0<p\leq 2,\\\\\\\\(2p-1)/(2p+1),&p\geq 2.\end{cases}$$
 
 A matching lower bound holds for every $p>0$ via a fixed convex class with sequential entropy $\Theta(\beta^{-p})$.
 
