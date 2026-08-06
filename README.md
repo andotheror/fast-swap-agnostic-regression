@@ -6,7 +6,7 @@ Swap-agnostic learning compares a forecaster with a different hypothesis on each
 
 We give a black-box reduction to online square-loss regression. The algorithm maintains one regressor per prediction bucket, locates an adjacent sign crossing with logarithmically many oracle queries, and updates only the sampled bucket. A square-loss identity preserves the comparator's negative quadratic activity. This yields, for any base regret $R$,
 
-$$\mathrm{SwapReg}_T = O\!\left(NR(T/N)+T/N^2\right)$$
+$$\mathrm{SwapReg}_T = O\\!\left(NR(T/N)+T/N^2\right)$$
 
 up to loss and confidence factors. Logarithmic-regret regression therefore retains the $T^{1/3}$ exponent for infinite classes.
 
@@ -30,11 +30,11 @@ Logarithmic-regret oracles ($\alpha\to 0$) recover the sharp $T^{1/3}$ exponent 
 
 **Corollary (Fast linear contextual swap regret).** For half-Brier loss and bounded $d$-parameter linear predictors, constrained Online Newton Step gives a polynomial-time forecaster with, with probability at least $1-\delta$,
 
-$$\mathrm{SwapReg}_T(\ell_B,\mathcal H) = O\!\left(T^{1/3}(d\log T)^{2/3}+\log\frac{1}{\delta}\right).$$
+$$\mathrm{SwapReg}_T(\ell_B,\mathcal H) = O\\!\left(T^{1/3}(d\log T)^{2/3}+\log\frac{1}{\delta}\right).$$
 
 **Theorem (Joint minimax lower bound).** For every $d$ there is a fixed domain and a fixed convex class $\mathcal H_d$ of half-Brier predictors with $\mathrm{Pdim}(\mathcal H_d)=d$ such that, for all $T\geq c_0 d$,
 
-$$\inf_{\text{forecasters}}\ \sup_{\text{nonanticipating adversaries}}\ \mathbb E\,\mathrm{SwapReg}_T(\ell_B,\mathcal H_d) \geq c T^{1/3}d^{2/3}.$$
+$$\inf_{\text{forecasters}}\ \sup_{\text{nonanticipating adversaries}}\ \mathbb E\\,\mathrm{SwapReg}_T(\ell_B,\mathcal H_d) \geq c T^{1/3}d^{2/3}.$$
 
 The upper and lower rates match up to logarithmic factors, closing the joint time-dimension complexity of contextual swap regret for the natural linear class.
 
@@ -46,7 +46,7 @@ Optimizing $N$ against any deterministic bound $A\geq 1+\lambda B^2+\Gamma_T(\la
 
 **Corollary (Nonparametric sequential-entropy rates).** If uniformly over buckets $\log\mathcal N_2(\beta,\mathcal G_i,n)\leq C\beta^{-p}$, there is a forecaster attaining, with probability at least $1-\delta$,
 
-$$\mathrm{SwapReg}_T(\ell,\mathcal H) = \widetilde O\!\bigl(T^{q(p)} + \log(1/\delta)\bigr),\qquad q(p)=\begin{cases}(p+1)/(p+3),&0<p\leq 2,\\(2p-1)/(2p+1),&p\geq 2.\end{cases}$$
+$$\mathrm{SwapReg}_T(\ell,\mathcal H) = \widetilde O\\!\bigl(T^{q(p)} + \log(1/\delta)\bigr),\qquad q(p)=\begin{cases}(p+1)/(p+3),&0<p\leq 2,\\\\(2p-1)/(2p+1),&p\geq 2.\end{cases}$$
 
 A matching lower bound holds for every $p>0$ via a fixed convex class with sequential entropy $\Theta(\beta^{-p})$.
 
