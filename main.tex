@@ -42,141 +42,56 @@
 ]
 
 \begin{abstract}
-Swap-agnostic learning compares a forecaster with a different hypothesis on
-each level set of its predictions. A recent finite-class second-order
-approachability algorithm attains the sharp $\widetilde O(T^{1/3})$ time
-exponent. Extending it to infinite classes and optimizing its offset with an
-oracle were left open.
+Swap-agnostic learning compares a forecaster with a different hypothesis on each level set of its predictions. A recent finite-class second-order approachability algorithm attains the sharp $\widetilde O(T^{1/3})$ time exponent. Extending it to infinite classes and optimizing its offset with an oracle were left open.
 
-We give a black-box reduction to online square-loss regression. The algorithm
-maintains one regressor per prediction bucket, locates an adjacent sign crossing
-with logarithmically many oracle queries, and updates only the sampled bucket. A square-loss identity
-preserves the comparator's negative quadratic activity. This yields, for any
-base regret $R$,
-\[
- \SwapReg_T=O\!\left(NR(T/N)+T/N^2\right)
-\]
-up to loss and confidence factors. Logarithmic-regret regression therefore
-retains the $T^{1/3}$ exponent for infinite classes.
+We give a black-box reduction to online square-loss regression. The algorithm maintains one regressor per prediction bucket, locates an adjacent sign crossing with logarithmically many oracle queries, and updates only the sampled bucket. A square-loss identity preserves the comparator's negative quadratic activity. This yields, for any base regret $R$, \[ \SwapReg_T=O\!\left(NR(T/N)+T/N^2\right) \] up to loss and confidence factors. Logarithmic-regret regression therefore retains the $T^{1/3}$ exponent for infinite classes.
 
-For half-Brier loss and bounded $d$-parameter linear predictors, constrained
-Online Newton Step gives
-$\widetilde O(T^{1/3}d^{2/3})$ contextual swap regret. A direct sum of
-recalibration instances gives a matching $\Omega(T^{1/3}d^{2/3})$ lower bound for a fixed
-class of pseudodimension $d$. Kernel ridge regression further gives a
-spectrum-adaptive log-determinant bound for bounded RKHS predictors. For every
-sequential-entropy exponent $p>0$, fixed convex classes prove that both nonparametric
-rates are minimax optimal up to logarithmic factors. We also obtain fast
-canonical-link models and an oracle-efficient offline conversion with excess
-$\widetilde O((d/m)^{2/3})$.
+For half-Brier loss and bounded $d$-parameter linear predictors, constrained Online Newton Step gives $\widetilde O(T^{1/3}d^{2/3})$ contextual swap regret. A direct sum of recalibration instances gives a matching $\Omega(T^{1/3}d^{2/3})$ lower bound for a fixed class of pseudodimension $d$. Kernel ridge regression further gives a spectrum-adaptive log-determinant bound for bounded RKHS predictors. For every sequential-entropy exponent $p>0$, fixed convex classes prove that both nonparametric rates are minimax optimal up to logarithmic factors. We also obtain fast canonical-link models and an oracle-efficient offline conversion with excess $\widetilde O((d/m)^{2/3})$.
 \end{abstract}
 
 \section{Introduction}
 
-A probabilistic predictor is often reused after training. Different users may
-condition on its output and then choose different downstream hypotheses. Swap-
-agnostic learning formalizes this requirement. Instead of comparing with one
-$h\in\cH$, it compares on every prediction level $p$ with a separate
-$h_p\in\cH$ \citep{gopalan2023swap}. For a fixed loss $\ell$, its online
-benchmark is
+A probabilistic predictor is often reused after training. Different users may condition on its output and then choose different downstream hypotheses. Swap- agnostic learning formalizes this requirement. Instead of comparing with one $h\in\cH$, it compares on every prediction level $p$ with a separate $h_p\in\cH$ \citep{gopalan2023swap}. For a fixed loss $\ell$, its online benchmark is
 \begin{equation}
  \sup_{\phi:\operatorname{range}(p_{1:T})\to\cH}
  \sum_{t=1}^T
  \bigl[\ell(p_t,y_t)-\ell(\phi(p_t)(x_t),y_t)\bigr].
  \label{eq:swap-intro}
 \end{equation}
-This is contextual swap regret for squared loss
-\citep{garg2024oracle,luo2025improved}.
+This is contextual swap regret for squared loss \citep{garg2024oracle,luo2025improved}.
 
-The benchmark looks like a separate agnostic-learning problem on every level
-set. Existing oracle reductions pay substantially for realizing the random
-level sets. \citet{garg2024oracle} obtain roughly $T^{3/4}$ contextual swap
-regret. \citet{luo2025improved} reduce pseudo contextual swap regret to online
-regression at rate $T/N^2+Nd\log T$, but concentration for realized level sets
-leads to $\widetilde O(T^{3/5}d^{2/5})$. In a complementary line,
-\citet{hu2026efficient} attain $\widetilde O(T^{1/3})$ squared
-swap-multicalibration. That statistic normalizes correlations by bucket mass,
-which does not control the comparator-dependent quadratic term in
-\eqref{eq:swap-intro}.
+The benchmark looks like a separate agnostic-learning problem on every level set. Existing oracle reductions pay substantially for realizing the random level sets. \citet{garg2024oracle} obtain roughly $T^{3/4}$ contextual swap regret. \citet{luo2025improved} reduce pseudo contextual swap regret to online regression at rate $T/N^2+Nd\log T$, but concentration for realized level sets leads to $\widetilde O(T^{3/5}d^{2/5})$. In a complementary line, \citet{hu2026efficient} attain $\widetilde O(T^{1/3})$ squared swap-multicalibration. That statistic normalizes correlations by bucket mass, which does not control the comparator-dependent quadratic term in \eqref{eq:swap-intro}.
 
-A new finite-class result identifies the missing structure
-\citep{okoroafor2026fast}. For any fixed Lipschitz proper loss, a
-Bernstein-corrected approachability potential gives
-$\widetilde O(T^{1/3}(\log|\cH|)^{2/3})$. Its discussion asks whether an
-infinite class can be handled by sequential complexity or a second-order weak
-learner, and whether the offset objective can be optimized by an oracle. We
-answer both questions through ordinary online square-loss regression.
+A new finite-class result identifies the missing structure \citep{okoroafor2026fast}. For any fixed Lipschitz proper loss, a Bernstein-corrected approachability potential gives $\widetilde O(T^{1/3}(\log|\cH|)^{2/3})$. Its discussion asks whether an infinite class can be handled by sequential complexity or a second-order weak learner, and whether the offset objective can be optimized by an oracle. We answer both questions through ordinary online square-loss regression.
 
 \paragraph{Contributions.}
 Our results are as follows.
 \begin{itemize}
 \item We give a black-box reduction from proper-loss hypothesis-swap regret to
-$N+1$ online square-loss learners. If each learner has concave regret $R$, the
-high-probability bound is
-\[
+$N+1$ online square-loss learners. If each learner has concave regret $R$, the high-probability bound is \[
  \begin{aligned}
  O\bigl(L\{&(N+1)R(T/(N+1))\\
  &+T/N^2+\log(1/\delta)\}\bigr).
  \end{aligned}
-\]
-If $R(n)=Cn^\alpha$, the time exponent is
-$(1+\alpha)/(3-\alpha)$. Thus logarithmic regret retains $T^{1/3}$, while a
-first-order $\sqrt n$ oracle gives $T^{3/5}$. Optimal online nonparametric
-regression bounds also yield explicit rates from sequential entropy. For every
-entropy exponent $p>0$, we construct a fixed convex class with entropy
-$\Theta(\beta^{-p})$ and prove lower bounds matching both entropy regimes up to
-logarithmic factors.
-The crossing search uses $O(\log(N+1))$ oracle predictions per context and
-only one oracle update.
+\] If $R(n)=Cn^\alpha$, the time exponent is $(1+\alpha)/(3-\alpha)$. Thus logarithmic regret retains $T^{1/3}$, while a first-order $\sqrt n$ oracle gives $T^{3/5}$. Optimal online nonparametric regression bounds also yield explicit rates from sequential entropy. For every entropy exponent $p>0$, we construct a fixed convex class with entropy $\Theta(\beta^{-p})$ and prove lower bounds matching both entropy regimes up to logarithmic factors. The crossing search uses $O(\log(N+1))$ oracle predictions per context and only one oracle update.
 
 \item For half-Brier loss and bounded $d$-parameter linear prediction,
-constrained Online Newton Step gives $\widetilde O(T^{1/3}d^{2/3})$. We prove a matching
-$\Omega(T^{1/3}d^{2/3})$ lower bound for a fixed class with pseudodimension
-exactly $d$. This closes the joint time-dimension rate up to logarithms. For
-bounded RKHS predictors, kernel ridge regression gives a polynomial-time bound
-in the log determinant of the realized kernel covariance.
+constrained Online Newton Step gives $\widetilde O(T^{1/3}d^{2/3})$. We prove a matching $\Omega(T^{1/3}d^{2/3})$ lower bound for a fixed class with pseudodimension exactly $d$. This closes the joint time-dimension rate up to logarithms. For bounded RKHS predictors, kernel ridge regression gives a polynomial-time bound in the log determinant of the realized kernel covariance.
 
 \item The same reduction applies whenever a proper loss's canonical slope is
-linear in the model parameter. This includes bounded-score logistic predictors
-under log loss. A self-normalized online-to-batch argument also gives an
-oracle-efficient $\widetilde O((d/m)^{2/3})$ offline learner.
+linear in the model parameter. This includes bounded-score logistic predictors under log loss. A self-normalized online-to-batch argument also gives an oracle-efficient $\widetilde O((d/m)^{2/3})$ offline learner.
 \end{itemize}
 
-The statistical offline exponent for infinite classes was already accessible
-by running the finite algorithm on a uniform cover
-\citep{okoroafor2026fast}. Offline level-set boosting already used
-square-loss regression oracles for multicalibration
-\citep{globusharris2023boosting}, and \citet{luo2025improved} gave a slower
-oracle-efficient swap-agnostic rate. Our offline contribution is an
-oracle-efficient conversion that retains the sharp two-thirds exponent. The
-fast online infinite-class guarantee and the linear and nonparametric minimax
-rates are new.
+The statistical offline exponent for infinite classes was already accessible by running the finite algorithm on a uniform cover \citep{okoroafor2026fast}. Offline level-set boosting already used square-loss regression oracles for multicalibration \citep{globusharris2023boosting}, and \citet{luo2025improved} gave a slower oracle-efficient swap-agnostic rate. Our offline contribution is an oracle-efficient conversion that retains the sharp two-thirds exponent. The fast online infinite-class guarantee and the linear and nonparametric minimax rates are new.
 
 \section{Setup and Closest Guarantees}
 \label{sec:setup}
 
-Outcomes are binary and contexts lie in an arbitrary set $\mathcal X$. A loss
-$\ell:[0,1]\times\{0,1\}\to\mathbb R$ is proper if
-$q=p$ minimizes $\E_{Y\sim\Ber(p)}\ell(q,Y)$. Its partial losses are
-$L$-Lipschitz if $|\ell(p,y)-\ell(q,y)|\le L|p-q|$ for both outcomes. Define
-\[
- \Delta_\ell(q)=\ell(q,1)-\ell(q,0).
-\]
-Properness makes $\Delta_\ell$ nonincreasing. We use the uniform grid
-$\Gamma_N=\{0,1/N,\ldots,1\}$ \citep{gneiting2007strictly,reid2010composite}.
+Outcomes are binary and contexts lie in an arbitrary set $\mathcal X$. A loss $\ell:[0,1]\times\{0,1\}\to\mathbb R$ is proper if $q=p$ minimizes $\E_{Y\sim\Ber(p)}\ell(q,Y)$. Its partial losses are $L$-Lipschitz if $|\ell(p,y)-\ell(q,y)|\le L|p-q|$ for both outcomes. Define \[ \Delta_\ell(q)=\ell(q,1)-\ell(q,0). \] Properness makes $\Delta_\ell$ nonincreasing. We use the uniform grid $\Gamma_N=\{0,1/N,\ldots,1\}$ \citep{gneiting2007strictly,reid2010composite}.
 
-The adversary is nonanticipating. On round $t$, it chooses and reveals $x_t$
-from the past. After the forecaster announces a distribution on $\Gamma_N$,
-the adversary commits $y_t$ without observing the fresh draw. The label is
-revealed after $p_t$ is drawn. This is the adversary model used by the closest
-randomized calibration results.
+The adversary is nonanticipating. On round $t$, it chooses and reveals $x_t$ from the past. After the forecaster announces a distribution on $\Gamma_N$, the adversary commits $y_t$ without observing the fresh draw. The label is revealed after $p_t$ is drawn. This is the adversary model used by the closest randomized calibration results.
 
-For a selector $\phi:\Gamma_N\to\cH$, write
-\[
- \SwapReg_T(\ell,\phi)=\sum_{t=1}^T
- [\ell(p_t,y_t)-\ell(\phi(p_t)(x_t),y_t)]
-\]
-and let $\SwapReg_T(\ell,\cH)=\sup_\phi\SwapReg_T(\ell,\phi)$.
+For a selector $\phi:\Gamma_N\to\cH$, write \[ \SwapReg_T(\ell,\phi)=\sum_{t=1}^T [\ell(p_t,y_t)-\ell(\phi(p_t)(x_t),y_t)] \] and let $\SwapReg_T(\ell,\cH)=\sup_\phi\SwapReg_T(\ell,\phi)$.
 
 \begin{table}[t]
 \centering
@@ -196,106 +111,37 @@ This work, lower & $T^{1/3}d^{2/3}$ & -- \\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:rates} isolates the comparison most relevant to this paper.
-The new rate is smaller throughout the natural regime $d<T$, since the ratio
-of the two upper rates is $(d/T)^{4/15}$ before logarithms. Recent
-$\ell_2$ swap-multicalibration rates are not entries in the table. If $B_p$
-is a residual correlation, $M_p$ is a comparator's squared activity, and
-$n_p$ is bucket mass, those results control $\sum_p B_p^2/n_p$. Contextual
-swap regret requires $\sum_p(2B_p-M_p)$. The activity $M_p$ can be
-arbitrarily smaller than $n_p$. For example, on one bucket with
-$p=1-\epsilon$, $y=1$, and $h=1$ on every round, $B_p=M_p=n_p\epsilon^2$.
-Thus $2B_p-M_p=n_p\epsilon^2$, while $B_p^2/n_p=n_p\epsilon^4$.
+Table~\ref{tab:rates} isolates the comparison most relevant to this paper. The new rate is smaller throughout the natural regime $d<T$, since the ratio of the two upper rates is $(d/T)^{4/15}$ before logarithms. Recent $\ell_2$ swap-multicalibration rates are not entries in the table. If $B_p$ is a residual correlation, $M_p$ is a comparator's squared activity, and $n_p$ is bucket mass, those results control $\sum_p B_p^2/n_p$. Contextual swap regret requires $\sum_p(2B_p-M_p)$. The activity $M_p$ can be arbitrarily smaller than $n_p$. For example, on one bucket with $p=1-\epsilon$, $y=1$, and $h=1$ on every round, $B_p=M_p=n_p\epsilon^2$. Thus $2B_p-M_p=n_p\epsilon^2$, while $B_p^2/n_p=n_p\epsilon^4$.
 
 \subsection{Where the prior exponent is lost}
 
-The distinction is visible before any new algorithm is introduced.
-The Blum--Mansour reduction \citep{blum2007external} used by
-\citet{garg2024oracle} assigns every bucket a regression learner and computes
-a stationary distribution over its proposed next predictions. The refinement
-of \citet{luo2025improved} combines Online Newton Step with unbiased grid
-rounding and proves the pseudo contextual-regret bound
+The distinction is visible before any new algorithm is introduced. The Blum--Mansour reduction \citep{blum2007external} used by \citet{garg2024oracle} assigns every bucket a regression learner and computes a stationary distribution over its proposed next predictions. The refinement of \citet{luo2025improved} combines Online Newton Step with unbiased grid rounding and proves the pseudo contextual-regret bound
 \begin{equation}
  \operatorname{PSReg}_T
  =O\!\left(\frac{T}{N^2}+Nd\log T\right).
  \label{eq:pseudo-rate}
 \end{equation}
-This already has the desired optimization. The difficulty is that the
-comparator is selected after the random level sets are realized. Their
-uniform martingale comparison contributes, up to logarithms,
+This already has the desired optimization. The difficulty is that the comparator is selected after the random level sets are realized. Their uniform martingale comparison contributes, up to logarithms,
 \begin{equation}
  \sqrt{dNT}.
  \label{eq:realization-cost}
 \end{equation}
-Balancing \eqref{eq:pseudo-rate} and \eqref{eq:realization-cost} gives
-$N\asymp(T/d)^{1/5}$ and regret $\widetilde O(T^{3/5}d^{2/5})$.
+Balancing \eqref{eq:pseudo-rate} and \eqref{eq:realization-cost} gives $N\asymp(T/d)^{1/5}$ and regret $\widetilde O(T^{3/5}d^{2/5})$.
 
-Our reduction never transfers a pseudo comparator guarantee to realized
-level sets. It updates the learner indexed by the sampled bucket, so its
-pathwise regret already holds on that realized subsequence. The only random
-quantity requiring concentration is the learner's own scalar offset. Its
-conditional variance is paid by the negative quadratic term in
-\eqref{eq:square-identity}. This removes \eqref{eq:realization-cost} rather
-than trying to sharpen a uniform bound on it.
+Our reduction never transfers a pseudo comparator guarantee to realized level sets. It updates the learner indexed by the sampled bucket, so its pathwise regret already holds on that realized subsequence. The only random quantity requiring concentration is the learner's own scalar offset. Its conditional variance is paid by the negative quadratic term in \eqref{eq:square-identity}. This removes \eqref{eq:realization-cost} rather than trying to sharpen a uniform bound on it.
 
 \subsection{Relation to multicalibration}
 
-Swap-agnostic learning was introduced through an equivalence with swap
-multicalibration and swap omniprediction \citep{gopalan2023swap}. That
-equivalence is qualitative but can lose powers of the target accuracy.
-In the offline setting, \citet{globusharris2023boosting} characterize
-multicalibration through a squared-loss swap-like condition and iteratively
-regress each current level set. Their uniform-convergence analysis does not
-give the sharp two-thirds swap-agnostic rate proved here.
-Oracle-efficient online multicalibration first reduced the problem to online
-regression \citep{garg2024oracle}. The more recent algorithms of
-\citet{luo2025improved} and \citet{hu2026efficient} attain a
-$T^{1/3}$ squared swap-multicalibration statistic for linear and general
-online-learnable classes. These results are not contextual squared-loss regret
-bounds for the activity-normalization reason above. Conversely, our method
-fixes one proper loss and does not provide simultaneous omniprediction over a
-loss family. The two guarantees answer different downstream questions.
-\citet{farina2026blackbox} give a general reduction from online learning to
-first-order multicalibration through expected variational inequalities,
-including RKHS test classes. Their objective controls expected residual
-correlation without the comparator-dependent negative activity needed for the
-fast log-determinant hypothesis-swap bound in Corollary~\ref{cor:kernel}.
-\citet{ghuge2025improved} obtain direct $\ell_1$ multicalibration for uniformly
-covered infinite classes, plus a slower offline-oracle-efficient rate for
-binary groups under transductive or separated contexts. This first-order
-objective has the same activity limitation.
-Sample-efficient statistical omniprediction over bounded left-continuous
-proper losses is known via direct ensembling \citep{gibbs2025sample}.
-Multiclass omniprediction is also possible for infinite comparator families
-\citep{hu2026multiclass}. Both benchmarks choose one comparator for each loss,
-rather than a prediction-indexed family that may choose a different hypothesis
-at every forecast value.
+Swap-agnostic learning was introduced through an equivalence with swap multicalibration and swap omniprediction \citep{gopalan2023swap}. That equivalence is qualitative but can lose powers of the target accuracy. In the offline setting, \citet{globusharris2023boosting} characterize multicalibration through a squared-loss swap-like condition and iteratively regress each current level set. Their uniform-convergence analysis does not give the sharp two-thirds swap-agnostic rate proved here. Oracle-efficient online multicalibration first reduced the problem to online regression \citep{garg2024oracle}. The more recent algorithms of \citet{luo2025improved} and \citet{hu2026efficient} attain a $T^{1/3}$ squared swap-multicalibration statistic for linear and general online-learnable classes. These results are not contextual squared-loss regret bounds for the activity-normalization reason above. Conversely, our method fixes one proper loss and does not provide simultaneous omniprediction over a loss family. The two guarantees answer different downstream questions. \citet{farina2026blackbox} give a general reduction from online learning to first-order multicalibration through expected variational inequalities, including RKHS test classes. Their objective controls expected residual correlation without the comparator-dependent negative activity needed for the fast log-determinant hypothesis-swap bound in Corollary~\ref{cor:kernel}. \citet{ghuge2025improved} obtain direct $\ell_1$ multicalibration for uniformly covered infinite classes, plus a slower offline-oracle-efficient rate for binary groups under transductive or separated contexts. This first-order objective has the same activity limitation. Sample-efficient statistical omniprediction over bounded left-continuous proper losses is known via direct ensembling \citep{gibbs2025sample}. Multiclass omniprediction is also possible for infinite comparator families \citep{hu2026multiclass}. Both benchmarks choose one comparator for each loss, rather than a prediction-indexed family that may choose a different hypothesis at every forecast value.
 
-Two neighboring notions further clarify the boundary. Context-free swap
-regret replaces $\phi(p)(x)$ by a scalar map $\sigma(p)$.
-\citet{luo2025kl} obtain a simultaneous $\widetilde O(T^{1/3})$ guarantee for
-smooth proper losses in that setting, without contextual hypotheses.
-Decision swap regret permits context-dependent policies
-\citep{lu2025decision}, but its finite-family calibration guarantee scales as
-$|A|\sqrt{T\log|\cH|}$. Neither result supplies a second-order regression
-oracle for an infinite comparator class.
+Two neighboring notions further clarify the boundary. Context-free swap regret replaces $\phi(p)(x)$ by a scalar map $\sigma(p)$. \citet{luo2025kl} obtain a simultaneous $\widetilde O(T^{1/3})$ guarantee for smooth proper losses in that setting, without contextual hypotheses. Decision swap regret permits context-dependent policies \citep{lu2025decision}, but its finite-family calibration guarantee scales as $|A|\sqrt{T\log|\cH|}$. Neither result supplies a second-order regression oracle for an infinite comparator class.
 
-Large- and continuous-action swap regret is another neighboring notion
-\citep{dagan2024external,fishelson2025full,anagnostides2026response,
-hu2026convex,fishelson2025highdim}. It competes with a
-transformation of the learner's action. In forecasting applications this is a
-scalar map $\sigma(p)$, possibly against adaptive convex losses. The map sees
-$p$ but not $x$, so it cannot choose a context-dependent hypothesis $h_p(x)$
-and does not control \eqref{eq:swap-intro}.
-An offline decision-theoretic line constructs a testable calibration metric
-that is actionable for full swap regret after a rounded response
-\citep{bairaktari2026testable}. Its response is likewise context-free.
+Large- and continuous-action swap regret is another neighboring notion \citep{dagan2024external,fishelson2025full,anagnostides2026response, hu2026convex,fishelson2025highdim}. It competes with a transformation of the learner's action. In forecasting applications this is a scalar map $\sigma(p)$, possibly against adaptive convex losses. The map sees $p$ but not $x$, so it cannot choose a context-dependent hypothesis $h_p(x)$ and does not control \eqref{eq:swap-intro}. An offline decision-theoretic line constructs a testable calibration metric that is actionable for full swap regret after a rounded response \citep{bairaktari2026testable}. Its response is likewise context-free.
 
 \section{The Offset-Regression Reduction}
 \label{sec:reduction}
 
-The proper-loss identity and smoothness of the negative Bayes risk imply
-\citep{okoroafor2026fast}
+The proper-loss identity and smoothness of the negative Bayes risk imply \citep{okoroafor2026fast}
 \begin{equation}
  \begin{aligned}
  \ell(p,y)-\ell(q,y)
@@ -304,11 +150,7 @@ The proper-loss identity and smoothness of the negative Bayes risk imply
  \end{aligned}
  \label{eq:proper-offset}
 \end{equation}
-Every $g_{p,q}$ lies in $[-1,1]$. For a bucket $p_i=i/N$, let
-\[
- \cG_i=\{x\mapsto g_{p_i,h(x)}:h\in\cH\}.
-\]
-Fix $\eta\in(0,1/4]$. The elementary identity
+Every $g_{p,q}$ lies in $[-1,1]$. For a bucket $p_i=i/N$, let \[ \cG_i=\{x\mapsto g_{p_i,h(x)}:h\in\cH\}. \] Fix $\eta\in(0,1/4]$. The elementary identity
 \begin{equation}
  \eta zg-2\eta^2g^2
  =-\frac18\bigl[(4\eta g-z)^2-z^2\bigr]
@@ -318,48 +160,27 @@ turns the desired second-order score into square loss.
 
 \begin{definition}[Compatible regression oracle]
 \label{def:oracle}
-An oracle for bucket $i$ predicts $a_s\in[-1,1]$ and, after receiving
-$z_s\in[-1,1]$, incurs $(4\eta a_s-z_s)^2$. After $n$ updates it satisfies
+An oracle for bucket $i$ predicts $a_s\in[-1,1]$ and, after receiving $z_s\in[-1,1]$, incurs $(4\eta a_s-z_s)^2$. After $n$ updates it satisfies
 \begin{equation}
  \sum_{s=1}^n(4\eta a_s-z_s)^2
  -\inf_{g\in\cG_i}\sum_{s=1}^n(4\eta g(x_s)-z_s)^2
  \le R_\eta(n).
  \label{eq:oracle-regret}
 \end{equation}
-Its predictions at the endpoint buckets have the corresponding signs,
-$a_s\ge0$ at $p_0=0$ and $a_s\le0$ at $p_N=1$.
-Prediction queries are side-effect free, so the oracle state advances only
-when a target is supplied. All oracle instances below have this standard
-deterministic interface.
+Its predictions at the endpoint buckets have the corresponding signs, $a_s\ge0$ at $p_0=0$ and $a_s\le0$ at $p_N=1$. Prediction queries are side-effect free, so the oracle state advances only when a target is supplied. All oracle instances below have this standard deterministic interface.
 \end{definition}
 
-The sign condition holds whenever the oracle predicts in the pointwise convex
-hull of $\cG_i$. It holds in particular for exponential aggregation and for
-constrained convex parametric classes. More generally, it can be enforced by
-clipping an endpoint prediction at zero. This cannot increase square loss,
-since $z=y$ is nonnegative at $p_0$ and $z=y-1$ is nonpositive at $p_N$.
+The sign condition holds whenever the oracle predicts in the pointwise convex hull of $\cG_i$. It holds in particular for exponential aggregation and for constrained convex parametric classes. More generally, it can be enforced by clipping an endpoint prediction at zero. This cannot increase square loss, since $z=y$ is nonnegative at $p_0$ and $z=y-1$ is nonpositive at $p_N$.
 
 \paragraph{Algorithm.}
-Maintain compatible oracles $A_0,\ldots,A_N$. Given $x_t$, query $A_0$. If
-$a_{t,0}\le0$, predict $0$.
-Otherwise query $A_N$. If $a_{t,N}\ge0$, predict $1$. In the remaining case,
-maintain indices $l<r$ with $a_{t,l}\ge0\ge a_{t,r}$. Query the midpoint and
-replace $l$ after a nonnegative answer or $r$ after a negative answer. This
-binary search requires no monotonicity. It terminates with $r=l+1$. Draw
-between $p_l,p_r$ so that
+Maintain compatible oracles $A_0,\ldots,A_N$. Given $x_t$, query $A_0$. If $a_{t,0}\le0$, predict $0$. Otherwise query $A_N$. If $a_{t,N}\ge0$, predict $1$. In the remaining case, maintain indices $l<r$ with $a_{t,l}\ge0\ge a_{t,r}$. Query the midpoint and replace $l$ after a nonnegative answer or $r$ after a negative answer. This binary search requires no monotonicity. It terminates with $r=l+1$. Draw between $p_l,p_r$ so that
 \begin{equation}
  \E_t[a_{t,I_t}]=0.
  \label{eq:zero-crossing}
 \end{equation}
-After observing $y_t$, update only $A_{I_t}$ with target
-$z_t=y_t-p_{I_t}$.
+After observing $y_t$, update only $A_{I_t}$ with target $z_t=y_t-p_{I_t}$.
 
-The method makes at most $2+\lceil\log_2 N\rceil$ oracle predictions and one
-update per round. It does not construct a distribution over hypotheses or
-solve a Markov stationarity problem. The logarithmic dependence is
-query-optimal up to the endpoint checks. Even monotone $\{-1,+1\}$ response
-arrays can place their unique sign change at any of $N$ adjacent pairs, while
-each query returns only one bit.
+The method makes at most $2+\lceil\log_2 N\rceil$ oracle predictions and one update per round. It does not construct a distribution over hypotheses or solve a Markov stationarity problem. The logarithmic dependence is query-optimal up to the endpoint checks. Even monotone $\{-1,+1\}$ response arrays can place their unique sign change at any of $N$ adjacent pairs, while each query returns only one bit.
 
 \begin{lemma}[Offset control]
 \label{lem:offset-control}
@@ -373,26 +194,12 @@ For every $\eta\in(0,1/4]$, with probability at least $1-\delta$,
 \end{lemma}
 
 \begin{proof}
-At an interior crossing, direct calculation gives
-\[
- \E_t[z_ta_{t,I_t}]
- \le N^{-1}\sqrt{\E_t[a_{t,I_t}^2]}.
-\]
-The endpoint cases have nonpositive left side. The Bernstein inequality
-\[
- e^{\eta za-2\eta^2a^2}
- \le1+\eta za-\frac{\eta^2a^2}{4}
-\]
-and Young's inequality make the exponential of the left side of
-\eqref{eq:learner-offset}, minus $2t/N^2$, a nonnegative supermartingale.
-Markov's inequality completes the proof. Appendix~\ref{app:offset} gives all
-conditioning details.
+At an interior crossing, direct calculation gives \[ \E_t[z_ta_{t,I_t}] \le N^{-1}\sqrt{\E_t[a_{t,I_t}^2]}. \] The endpoint cases have nonpositive left side. The Bernstein inequality \[ e^{\eta za-2\eta^2a^2} \le1+\eta za-\frac{\eta^2a^2}{4} \] and Young's inequality make the exponential of the left side of \eqref{eq:learner-offset}, minus $2t/N^2$, a nonnegative supermartingale. Markov's inequality completes the proof. Appendix~\ref{app:offset} gives all conditioning details.
 \end{proof}
 
 \begin{theorem}[Regression reduction]
 \label{thm:generic}
-Suppose Definition~\ref{def:oracle} holds pathwise in every bucket. Then, with
-probability at least $1-\delta$,
+Suppose Definition~\ref{def:oracle} holds pathwise in every bucket. Then, with probability at least $1-\delta$,
 \begin{equation}
  \SwapReg_T(\ell,\cH)
  \le L\sum_{i=0}^N R_{1/4}(n_i)
@@ -403,163 +210,66 @@ where $n_i$ is the number of updates to bucket $i$.
 \end{theorem}
 
 \begin{proof}
-For every selector $\phi$, apply \eqref{eq:oracle-regret} in bucket $i$ to
-$g_{p_i,\phi(p_i)}$. Identity \eqref{eq:square-identity} gives
-\[
- \sum_t[\eta z_tg_t-2\eta^2g_t^2]
- \le \sum_t[\eta z_ta_t-2\eta^2a_t^2]
- +\frac18\sum_iR_\eta(n_i).
-\]
-This is simultaneous over all selectors because the oracle regret is
-pathwise. Set $\eta=1/4$, apply Lemma~\ref{lem:offset-control}, multiply by
-$8L$, and use \eqref{eq:proper-offset}.
+For every selector $\phi$, apply \eqref{eq:oracle-regret} in bucket $i$ to $g_{p_i,\phi(p_i)}$. Identity \eqref{eq:square-identity} gives \[ \sum_t[\eta z_tg_t-2\eta^2g_t^2] \le \sum_t[\eta z_ta_t-2\eta^2a_t^2] +\frac18\sum_iR_\eta(n_i). \] This is simultaneous over all selectors because the oracle regret is pathwise. Set $\eta=1/4$, apply Lemma~\ref{lem:offset-control}, multiply by $8L$, and use \eqref{eq:proper-offset}.
 \end{proof}
 
 \begin{corollary}[Complexity interpolation]
 \label{cor:interpolation}
-If $R_\eta$ is nondecreasing and concave, the first term in
-\eqref{eq:generic-bound} is at most
-$L(N+1)R_{1/4}(T/(N+1))$. If $R(n)=Cn^\alpha$ for
-$0\le\alpha<1$, optimizing $N$ gives time exponent
-\[
- \frac{1+\alpha}{3-\alpha}.
-\]
+If $R_\eta$ is nondecreasing and concave, the first term in \eqref{eq:generic-bound} is at most $L(N+1)R_{1/4}(T/(N+1))$. If $R(n)=Cn^\alpha$ for $0\le\alpha<1$, optimizing $N$ gives time exponent \[ \frac{1+\alpha}{3-\alpha}. \]
 \end{corollary}
 
-For finite $\cH$, exponential aggregation under square loss has
-$R(n)=O(\log|\cH|)$ and recovers the finite-class rate of
-\citet{okoroafor2026fast}. The reduction is useful when $\cH$ is infinite and
-the oracle has regret much smaller than $\sqrt n$.
+For finite $\cH$, exponential aggregation under square loss has $R(n)=O(\log|\cH|)$ and recovers the finite-class rate of \citet{okoroafor2026fast}. The reduction is useful when $\cH$ is infinite and the oracle has regret much smaller than $\sqrt n$.
 
-It also gives a direct sequential-complexity answer. Let
-$\mathcal N_2(\beta,\cG_i,n)$ denote the worst-case sequential $\ell_2$
-covering number of the induced class in bucket $i$.
+It also gives a direct sequential-complexity answer. Let $\mathcal N_2(\beta,\cG_i,n)$ denote the worst-case sequential $\ell_2$ covering number of the induced class in bucket $i$.
 
 \begin{corollary}[Nonparametric sequential-entropy rates]
 \label{cor:entropy}
-Suppose uniformly over buckets and horizons that
-$\log\mathcal N_2(\beta,\cG_i,n)\le C\beta^{-p}$ for
-$\beta\in(0,1]$ and some $p>0$. There is a possibly inefficient forecaster
-such that, with probability at least $1-\delta$,
-\[
- \SwapReg_T(\ell,\cH)
- =\widetilde O(T^{q(p)}+\log(1/\delta)).
-\]
-Here
-\[
+Suppose uniformly over buckets and horizons that $\log\mathcal N_2(\beta,\cG_i,n)\le C\beta^{-p}$ for $\beta\in(0,1]$ and some $p>0$. There is a possibly inefficient forecaster such that, with probability at least $1-\delta$, \[ \SwapReg_T(\ell,\cH) =\widetilde O(T^{q(p)}+\log(1/\delta)). \] Here \[
  q(p)=\begin{cases}
  (p+1)/(p+3),&0<p\le2,\\
  (2p-1)/(2p+1),&p\ge2.
  \end{cases}
-\]
-where the hidden constants depend on $L,C$, and $p$.
+\] where the hidden constants depend on $L,C$, and $p$.
 \end{corollary}
 
-Indeed, optimal online nonparametric square-loss forecasters have regret
-$\widetilde O(n^{p/(p+2)})$ for $p\le2$ and
-$\widetilde O(n^{1-1/p})$ for $p\ge2$
-\citep{rakhlin2014nonparametric}. A separate doubling schedule in each bucket
-makes these horizon-dependent strategies anytime without changing the
-exponents. Endpoint clipping makes them compatible. Substitution in
-Corollary~\ref{cor:interpolation} gives the result. The generic forecaster need
-not be tractable. The next results give efficient instances at the fast end of
-this spectrum.
+Indeed, optimal online nonparametric square-loss forecasters have regret $\widetilde O(n^{p/(p+2)})$ for $p\le2$ and $\widetilde O(n^{1-1/p})$ for $p\ge2$ \citep{rakhlin2014nonparametric}. A separate doubling schedule in each bucket makes these horizon-dependent strategies anytime without changing the exponents. Endpoint clipping makes them compatible. Substitution in Corollary~\ref{cor:interpolation} gives the result. The generic forecaster need not be tractable. The next results give efficient instances at the fast end of this spectrum.
 
-Both entropy rates are unimprovable up to logarithmic factors even for
-half-Brier loss. The classes in the next theorem are fixed independently of the
-horizon.
+Both entropy rates are unimprovable up to logarithmic factors even for half-Brier loss. The classes in the next theorem are fixed independently of the horizon.
 
 \begin{theorem}[Sequential-entropy minimax lower bound]
 \label{thm:entropy-lower}
-For every $p>0$, there exist a fixed domain, a fixed convex class
-$\cH_p\subseteq[0,1]^{\mathcal X}$, and constants depending only on $p$ such
-that the induced Brier offset classes satisfy
-\[
- \log\mathcal N_2(\beta,\cG_i,n)=\Theta_p(\beta^{-p})
-\]
-whenever $\beta$ is sufficiently small and $n\ge C_p\beta^{-p}$. The upper
-bound holds for every $n$. Moreover, for all sufficiently large $T$, every
-randomized forecaster admits a nonanticipating adversary satisfying
-\[
- \E\SwapReg_T(\ell_B,\cH_p)\ge
+For every $p>0$, there exist a fixed domain, a fixed convex class $\cH_p\subseteq[0,1]^{\mathcal X}$, and constants depending only on $p$ such that the induced Brier offset classes satisfy \[ \log\mathcal N_2(\beta,\cG_i,n)=\Theta_p(\beta^{-p}) \] whenever $\beta$ is sufficiently small and $n\ge C_p\beta^{-p}$. The upper bound holds for every $n$. Moreover, for all sufficiently large $T$, every randomized forecaster admits a nonanticipating adversary satisfying \[ \E\SwapReg_T(\ell_B,\cH_p)\ge
  \begin{cases}
  c_pT^{(p+1)/(p+3)},\\
  \displaystyle\frac{c_pT^{(2p-1)/(2p+1)}}{(\log T)^{2/(2p+1)}}
  \end{cases}
-\]
-for $0<p\le2$ and $p>2$, respectively.
+\] for $0<p\le2$ and $p>2$, respectively.
 \end{theorem}
 
 \begin{proof}[Proof sketch]
-Put $a_j=j^{-1/p}$ and
-$\cH_p=\{(j,q,s)\mapsto q+sa_jw_j:w\in[-1,1]^{\mathbb N}\}$ on
-$\mathbb N\times[1/4,3/4]\times[0,1/8]$. Retaining
-$m=O_p(\beta^{-p})$ coordinates, zeroing the tail, and quantizing coordinate
-$j$ at resolution proportional to $\beta/a_j$ gives a static uniform cover
-of logarithmic size $O_p(\beta^{-p})$. Conversely, a constant-distance sign
-code on the first $m=\Theta_p(\beta^{-p})$ axes gives a sequential
-$\ell_2$ packing of exponential size.
+Put $a_j=j^{-1/p}$ and $\cH_p=\{(j,q,s)\mapsto q+sa_jw_j:w\in[-1,1]^{\mathbb N}\}$ on $\mathbb N\times[1/4,3/4]\times[0,1/8]$. Retaining $m=O_p(\beta^{-p})$ coordinates, zeroing the tail, and quantizing coordinate $j$ at resolution proportional to $\beta/a_j$ gives a static uniform cover of logarithmic size $O_p(\beta^{-p})$. Conversely, a constant-distance sign code on the first $m=\Theta_p(\beta^{-p})$ axes gives a sequential $\ell_2$ packing of exponential size.
 
-The scale-sensitive three-hypothesis lower bound derived from
-\citet{hu2026optimal} by \citet{okoroafor2026fast} uses perturbation
-$s_n=Kn^{-1/3}$ and forces $cn^{1/3}$ regret in an $n$-round block. Take
-$d\asymp T^{p/(p+3)}$ coordinates and $n=\lfloor T/d\rfloor$. In block $j$,
-feed context scale $s_n/a_j$. A sufficiently small constant in $d$ ensures
-$s_n/a_j\le1/8$ for every active axis. A swap selector chooses all coordinate
-signs independently, so summing the block lower bounds gives
-$cdn^{1/3}=\Omega_p(T^{(p+1)/(p+3)})$. Appendix~\ref{app:entropy-lower}
-gives the constants, depth-uniform packing, and conditioning details.
+The scale-sensitive three-hypothesis lower bound derived from \citet{hu2026optimal} by \citet{okoroafor2026fast} uses perturbation $s_n=Kn^{-1/3}$ and forces $cn^{1/3}$ regret in an $n$-round block. Take $d\asymp T^{p/(p+3)}$ coordinates and $n=\lfloor T/d\rfloor$. In block $j$, feed context scale $s_n/a_j$. A sufficiently small constant in $d$ ensures $s_n/a_j\le1/8$ for every active axis. A swap selector chooses all coordinate signs independently, so summing the block lower bounds gives $cdn^{1/3}=\Omega_p(T^{(p+1)/(p+3)})$. Appendix~\ref{app:entropy-lower} gives the constants, depth-uniform packing, and conditioning details.
 
-For $p>2$, use a fixed multiscale gated class. At scale $m$, place
-$K_m=2^m$ anchors a distance $\Theta(K_m^{-1})$ apart. Each anchor gates an
-independent polynomial-axis class with radius
-$b_m=1/[16(m+1)^{1/p}]$, then take the convex hull. At scale $\beta$, its
-active gate supports and gatewise axis nets each have logarithmic size
-$O_p(\beta^{-p})$. At horizon $T$, choose
-$K=2^{\lfloor\log_2(T\log T)/(2p+1)\rfloor}$ blocks and perturb each of their
-Bernoulli means by an independent sign. A selector maps the realized forecast
-to its nearest anchor. This choice balances its perturbation gain and the
-squared anchor spacing at order $K^{-2}$. Summing over
-$T-O(K)$ rounds gives
-$\Omega_p(T^{(2p-1)/(2p+1)}/(\log T)^{2/(2p+1)})$.
+For $p>2$, use a fixed multiscale gated class. At scale $m$, place $K_m=2^m$ anchors a distance $\Theta(K_m^{-1})$ apart. Each anchor gates an independent polynomial-axis class with radius $b_m=1/[16(m+1)^{1/p}]$, then take the convex hull. At scale $\beta$, its active gate supports and gatewise axis nets each have logarithmic size $O_p(\beta^{-p})$. At horizon $T$, choose $K=2^{\lfloor\log_2(T\log T)/(2p+1)\rfloor}$ blocks and perturb each of their Bernoulli means by an independent sign. A selector maps the realized forecast to its nearest anchor. This choice balances its perturbation gain and the squared anchor spacing at order $K^{-2}$. Summing over $T-O(K)$ rounds gives $\Omega_p(T^{(2p-1)/(2p+1)}/(\log T)^{2/(2p+1)})$.
 \end{proof}
 
 \section{Linear, Kernel, and Canonical-Link Models}
 \label{sec:linear}
 
-For half-Brier loss $\ell_B(p,y)=(p-y)^2/2$ \citep{brier1950verification}, a sharper normalization is
-available:
+For half-Brier loss $\ell_B(p,y)=(p-y)^2/2$ \citep{brier1950verification}, a sharper normalization is available:
 \begin{equation}
  \ell_B(p,y)-\ell_B(q,y)
  =(y-p)(q-p)-\frac12(q-p)^2.
  \label{eq:brier-exact}
 \end{equation}
-Use $u_{p,q}=q-p$ in place of the generic $g$. At $\eta=1/4$, the oracle loss
-is exactly ordinary outcome regression,
-\[
- [(q-p)-(y-p)]^2=(q-y)^2.
-\]
-The proof of Theorem~\ref{thm:generic} now multiplies the offset score by $4$
-rather than $8L$.
+Use $u_{p,q}=q-p$ in place of the generic $g$. At $\eta=1/4$, the oracle loss is exactly ordinary outcome regression, \[ [(q-p)-(y-p)]^2=(q-y)^2. \] The proof of Theorem~\ref{thm:generic} now multiplies the offset score by $4$ rather than $8L$.
 
-Let $\cW\subset\mathbb R^d$ be compact and convex, let $\|x\|_2\le1$, and assume
-$h_w(x)=\langle w,x\rangle\in[0,1]$ for every $w\in\cW$ and every context.
-Also assume $\sup_{w\in\cW}\|w\|_2^2\le C_Wd$ for a dimension-free constant
-$C_W$, and that quadratic projections onto $\cW$ are efficient. Affine
-predictors are included by augmenting $x$. In bucket $p$, run constrained
-Online Newton Step on
-\[
- f_t(w)=[4\eta(h_w(x_t)-p)-(y_t-p)]^2
-\]
-with initial matrix $A_0=I/d$. An exact quadratic expansion gives curvature
-independent of the Euclidean diameter of $\cW$. The ONS potential then gives
-$R_\eta(n)=O(d\log(1+n))$ \citep{hazan2007logarithmic}. The precise
-log-determinant argument is given below.
+Let $\cW\subset\mathbb R^d$ be compact and convex, let $\|x\|_2\le1$, and assume $h_w(x)=\langle w,x\rangle\in[0,1]$ for every $w\in\cW$ and every context. Also assume $\sup_{w\in\cW}\|w\|_2^2\le C_Wd$ for a dimension-free constant $C_W$, and that quadratic projections onto $\cW$ are efficient. Affine predictors are included by augmenting $x$. In bucket $p$, run constrained Online Newton Step on \[ f_t(w)=[4\eta(h_w(x_t)-p)-(y_t-p)]^2 \] with initial matrix $A_0=I/d$. An exact quadratic expansion gives curvature independent of the Euclidean diameter of $\cW$. The ONS potential then gives $R_\eta(n)=O(d\log(1+n))$ \citep{hazan2007logarithmic}. The precise log-determinant argument is given below.
 
 \begin{corollary}[Fast linear contextual swap regret]
 \label{cor:linear-upper}
-Under the preceding assumptions, there is a polynomial-time forecaster such
-that, with probability at least $1-\delta$,
+Under the preceding assumptions, there is a polynomial-time forecaster such that, with probability at least $1-\delta$,
 \begin{equation}
  \SwapReg_T(\ell_B,\cH)
  =O\!\left(T^{1/3}(d\log T)^{2/3}+\log\frac1\delta\right).
@@ -567,27 +277,13 @@ that, with probability at least $1-\delta$,
 \end{equation}
 \end{corollary}
 
-With dense linear algebra, each round uses $O(\log(N+1))$ inner products, one
-$O(d^2)$ Newton update, and one metric projection, while storing $N+1$
-$d\times d$ Newton matrices.
+With dense linear algebra, each round uses $O(\log(N+1))$ inner products, one $O(d^2)$ Newton update, and one metric projection, while storing $N+1$ $d\times d$ Newton matrices.
 
-The reduction also supports genuinely infinite-dimensional predictors. Let
-$\mathcal F$ be an RKHS with feature map $\psi$ satisfying
-$\|\psi(x)\|_{\mathcal F}\le\kappa$, and let
-\[
- \cH_B=\{x\mapsto\langle w,\psi(x)\rangle_{\mathcal F}:
- \|w\|_{\mathcal F}\le B,\ h_w(\mathcal X)\subseteq[0,1]\}.
-\]
-Write $C_T=\sum_{t=1}^T\psi(x_t)\otimes\psi(x_t)$. Determinants below are
-taken on the finite span of the realized features. For $\alpha>0$, define
-\[
- \Gamma_T(\alpha)=\log\det(I+C_T/\alpha).
-\]
+The reduction also supports genuinely infinite-dimensional predictors. Let $\mathcal F$ be an RKHS with feature map $\psi$ satisfying $\|\psi(x)\|_{\mathcal F}\le\kappa$, and let \[ \cH_B=\{x\mapsto\langle w,\psi(x)\rangle_{\mathcal F}: \|w\|_{\mathcal F}\le B,\ h_w(\mathcal X)\subseteq[0,1]\}. \] Write $C_T=\sum_{t=1}^T\psi(x_t)\otimes\psi(x_t)$. Determinants below are taken on the finite span of the realized features. For $\alpha>0$, define \[ \Gamma_T(\alpha)=\log\det(I+C_T/\alpha). \]
 
 \begin{corollary}[Kernel and spectrum-adaptive rate]
 \label{cor:kernel}
-For every $\lambda>0$ and fixed grid size $N$, there is an exact
-kernel forecaster such that, with probability at least $1-\delta$,
+For every $\lambda>0$ and fixed grid size $N$, there is an exact kernel forecaster such that, with probability at least $1-\delta$,
 \begin{align}
  \SwapReg_T(\ell_B,\cH_B)
  \le{}&\frac{N+1}{2}
@@ -595,70 +291,23 @@ kernel forecaster such that, with probability at least $1-\delta$,
  &+\frac{8T}{N^2}+4\log\frac1\delta.
  \label{eq:kernel-upper}
 \end{align}
-Define
-$A_T(\lambda)=1+\lambda B^2+\Gamma_T(\lambda)$.
-Given a deterministic bound $A\ge A_T(\lambda)$ with $A\le T$, choosing
-$N\asymp(T/A)^{1/3}$ gives
-\[
- \SwapReg_T(\ell_B,\cH_B)
- =O\!\left(T^{1/3}A^{2/3}+\log\frac1\delta\right).
-\]
-If $C_T$ has rank $r\ge1$, then
-\[
- \Gamma_T(\lambda(N+1))
- \le r\log\!\left(1+\frac{\kappa^2T}{\lambda r(N+1)}\right).
-\]
+Define $A_T(\lambda)=1+\lambda B^2+\Gamma_T(\lambda)$. Given a deterministic bound $A\ge A_T(\lambda)$ with $A\le T$, choosing $N\asymp(T/A)^{1/3}$ gives \[ \SwapReg_T(\ell_B,\cH_B) =O\!\left(T^{1/3}A^{2/3}+\log\frac1\delta\right). \] If $C_T$ has rank $r\ge1$, then \[ \Gamma_T(\lambda(N+1)) \le r\log\!\left(1+\frac{\kappa^2T}{\lambda r(N+1)}\right). \]
 \end{corollary}
 
-The algorithm runs clipped online kernel ridge regression independently in
-each bucket. It needs no finite feature representation. An exact Gram-matrix
-implementation uses polynomial time and space. The histories partition the
-past, so all $O(\log(N+1))$ queried buckets together require at most $O(t)$
-kernel evaluations on round $t$, while the update of the sampled bucket takes
-at most $O(t^2)$ arithmetic operations. Classical online ridge and kernel second-order bounds
-also exhibit this log-determinant complexity
-\citep{vovk1997competitive,calandriello2017second}.
-For rank-$d$ features with $\kappa\le1$, $B^2=O(d)$, and $\lambda=1$, the
-optimized bound recovers \eqref{eq:linear-upper}. Theorem~\ref{thm:lower}
-shows that its polynomial dependence on $T$ and $d$ is worst-case sharp,
-while \eqref{eq:kernel-upper} retains the finer realized spectrum.
+The algorithm runs clipped online kernel ridge regression independently in each bucket. It needs no finite feature representation. An exact Gram-matrix implementation uses polynomial time and space. The histories partition the past, so all $O(\log(N+1))$ queried buckets together require at most $O(t)$ kernel evaluations on round $t$, while the update of the sampled bucket takes at most $O(t^2)$ arithmetic operations. Classical online ridge and kernel second-order bounds also exhibit this log-determinant complexity \citep{vovk1997competitive,calandriello2017second}. For rank-$d$ features with $\kappa\le1$, $B^2=O(d)$, and $\lambda=1$, the optimized bound recovers \eqref{eq:linear-upper}. Theorem~\ref{thm:lower} shows that its polynomial dependence on $T$ and $d$ is worst-case sharp, while \eqref{eq:kernel-upper} retains the finer realized spectrum.
 
-The horizon-dependent choice of $N$ is not essential. A doubling schedule
-restarts all regressors at horizons $1,2,4,\ldots$ and assigns confidence
-proportional to the inverse square of the epoch index. Since every exponent in
-Corollary~\ref{cor:interpolation} is below one, the epoch regrets form a
-geometric series of the same order. The result is an anytime forecaster with
-only lower-order logarithmic confidence terms.
+The horizon-dependent choice of $N$ is not essential. A doubling schedule restarts all regressors at horizons $1,2,4,\ldots$ and assigns confidence proportional to the inverse square of the epoch index. Since every exponent in Corollary~\ref{cor:interpolation} is below one, the epoch regrets form a geometric series of the same order. The result is an anytime forecaster with only lower-order logarithmic confidence terms.
 
-The construction extends beyond Brier loss. Let
-$r_\ell(q)=-\Delta_\ell(q)$ be the canonical slope of a proper loss and
-restrict predictions to an interval $I$ on which the partial losses are
-$L$-Lipschitz. For
-\[
- \cH=\{h_w:r_\ell(h_w(x))=\langle w,x\rangle,\ w\in\cW\},
-\]
-the generic test is affine in $w$:
-\[
- g_{p,h_w}(x)=\frac{\langle w,x\rangle-r_\ell(p)}{2L}.
-\]
-ONS and Theorem~\ref{thm:generic} give the right side of
-\eqref{eq:linear-upper} multiplied by $L$. For log loss on
-$I=[a,1-a]$, $r_\ell(q)=\log(q/(1-q))$ and $L=1/a$. Thus bounded-score
-logistic predictors are a direct instance. Appendix~\ref{app:ons} states the
-parameter and inverse-link conditions precisely.
+The construction extends beyond Brier loss. Let $r_\ell(q)=-\Delta_\ell(q)$ be the canonical slope of a proper loss and restrict predictions to an interval $I$ on which the partial losses are $L$-Lipschitz. For \[ \cH=\{h_w:r_\ell(h_w(x))=\langle w,x\rangle,\ w\in\cW\}, \] the generic test is affine in $w$: \[ g_{p,h_w}(x)=\frac{\langle w,x\rangle-r_\ell(p)}{2L}. \] ONS and Theorem~\ref{thm:generic} give the right side of \eqref{eq:linear-upper} multiplied by $L$. For log loss on $I=[a,1-a]$, $r_\ell(q)=\log(q/(1-q))$ and $L=1/a$. Thus bounded-score logistic predictors are a direct instance. Appendix~\ref{app:ons} states the parameter and inverse-link conditions precisely.
 
 \section{Matching Lower Bounds}
 \label{sec:lower}
 
-The $d^{2/3}$ dependence in Corollary~\ref{cor:linear-upper} is necessary.
-The proof tensorizes the fixed three-hypothesis lower bound of
-\citet{okoroafor2026fast}, which itself follows from the sharp recalibration
-construction of \citet{hu2026optimal}.
+The $d^{2/3}$ dependence in Corollary~\ref{cor:linear-upper} is necessary. The proof tensorizes the fixed three-hypothesis lower bound of \citet{okoroafor2026fast}, which itself follows from the sharp recalibration construction of \citet{hu2026optimal}.
 
 \begin{theorem}[Joint minimax lower bound]
 \label{thm:lower}
-For every $d$ there is a fixed domain and a fixed convex class $\cH_d$ of
-half-Brier predictors with $\Pdim(\cH_d)=d$ such that, for all $T\ge c_0d$,
+For every $d$ there is a fixed domain and a fixed convex class $\cH_d$ of half-Brier predictors with $\Pdim(\cH_d)=d$ such that, for all $T\ge c_0d$,
 \begin{equation}
  \begin{aligned}
  &\inf_{\textnormal{forecasters}}
@@ -671,58 +320,23 @@ half-Brier predictors with $\Pdim(\cH_d)=d$ such that, for all $T\ge c_0d$,
 \end{theorem}
 
 \begin{proof}
-Let the domain contain triples $(j,q,s)$ with $j\in[d]$,
-$q\in[1/4,3/4]$, and $s\in[0,1/8]$. Define the fixed class
-\[
- \cH_d=\{h_w(j,q,s)=q+sw_j:w\in[-1,1]^d\}.
-\]
-It has pseudodimension exactly $d$. Split the horizon into $d$ blocks of
-$n=\lfloor T/d\rfloor$ rounds. In block $j$, run an independent copy of the
-fixed three-hypothesis lower-bound process with hypotheses $q,q+s,q-s$.
+Let the domain contain triples $(j,q,s)$ with $j\in[d]$, $q\in[1/4,3/4]$, and $s\in[0,1/8]$. Define the fixed class \[ \cH_d=\{h_w(j,q,s)=q+sw_j:w\in[-1,1]^d\}. \] It has pseudodimension exactly $d$. Split the horizon into $d$ blocks of $n=\lfloor T/d\rfloor$ rounds. In block $j$, run an independent copy of the fixed three-hypothesis lower-bound process with hypotheses $q,q+s,q-s$.
 
-For every realized prediction value $p$, a selector from $\cH_d$ chooses a
-full vector $w(p)$. Its $j$th coordinate can select $0,+1$, or $-1$
-independently of every other block. Hence global swap regret is at least the
-sum of the $d$ within-block swap regrets. At the start of a block, condition
-on the public history. The global forecaster restricts to an arbitrary
-randomized one-dimensional forecaster, so invoke the one-dimensional hard
-process with fresh randomness. This is a nonanticipating continuation and
-gives conditional expected regret $cn^{1/3}$ per block. Summing yields
-$cd\lfloor T/d\rfloor^{1/3}=\Omega(T^{1/3}d^{2/3})$. On leftover rounds, set
-$q=1/2$ and $s=0$, then choose the label with nonnegative conditional expected
-excess. Thus the remainder does not reduce expected regret.
+For every realized prediction value $p$, a selector from $\cH_d$ chooses a full vector $w(p)$. Its $j$th coordinate can select $0,+1$, or $-1$ independently of every other block. Hence global swap regret is at least the sum of the $d$ within-block swap regrets. At the start of a block, condition on the public history. The global forecaster restricts to an arbitrary randomized one-dimensional forecaster, so invoke the one-dimensional hard process with fresh randomness. This is a nonanticipating continuation and gives conditional expected regret $cn^{1/3}$ per block. Summing yields $cd\lfloor T/d\rfloor^{1/3}=\Omega(T^{1/3}d^{2/3})$. On leftover rounds, set $q=1/2$ and $s=0$, then choose the label with nonnegative conditional expected excess. Thus the remainder does not reduce expected regret.
 \end{proof}
 
-The scale $s$ used by the hard process may depend on the block length, but the
-class does not depend on $T$ because $s$ is part of the fixed domain. The full
-pseudodimension and conditioning arguments appear in
-Appendix~\ref{app:lower}. This is also a bounded affine linear class satisfying
-the upper assumptions, with $d$ free coefficients, $d+1$ ambient coordinates,
-unit-norm features, and squared radius $O(d)$.
+The scale $s$ used by the hard process may depend on the block length, but the class does not depend on $T$ because $s$ is part of the fixed domain. The full pseudodimension and conditioning arguments appear in Appendix~\ref{app:lower}. This is also a bounded affine linear class satisfying the upper assumptions, with $d$ free coefficients, $d+1$ ambient coordinates, unit-norm features, and squared radius $O(d)$.
 
 \section{Oracle-Efficient Offline Learning}
 \label{sec:offline}
 
-Let $Z_1,\ldots,Z_m$ be i.i.d. from $D$. Run the online algorithm at
-$\eta=1/10$ and store its pre-round prediction kernels
-$\pi_1,\ldots,\pi_m$. The historical predictor draws $J$ uniformly from
-$[m]$ and, on input $x$, draws $p\sim\pi_J(x)$. A direct implementation stores
-the $m$ historical states.
+Let $Z_1,\ldots,Z_m$ be i.i.d. from $D$. Run the online algorithm at $\eta=1/10$ and store its pre-round prediction kernels $\pi_1,\ldots,\pi_m$. The historical predictor draws $J$ uniformly from $[m]$ and, on input $x$, draws $p\sim\pi_J(x)$. A direct implementation stores the $m$ historical states.
 
-Let $\mathcal N_\infty(\rho,\cH)$ be the uniform prediction-space covering
-number. Let $\Phi_\cH$ be the measurable selectors from $[0,1]$ to $\cH$.
-Define population swap excess, with $(X,Y)\sim D$ and
-$p\sim\widehat p(X)$, by
-\[
- \SwapAgn_D(\ell,\cH)
- =\sup_{\phi\in\Phi_\cH}
- \E\bigl[\ell(p,Y)-\ell(\phi(p)(X),Y)\bigr].
-\]
+Let $\mathcal N_\infty(\rho,\cH)$ be the uniform prediction-space covering number. Let $\Phi_\cH$ be the measurable selectors from $[0,1]$ to $\cH$. Define population swap excess, with $(X,Y)\sim D$ and $p\sim\widehat p(X)$, by \[ \SwapAgn_D(\ell,\cH) =\sup_{\phi\in\Phi_\cH} \E\bigl[\ell(p,Y)-\ell(\phi(p)(X),Y)\bigr]. \]
 
 \begin{theorem}[Historical-predictor conversion]
 \label{thm:offline}
-Suppose the oracle regret is nondecreasing and concave. There is a universal
-$C$ such that, with probability at least $1-\delta$,
+Suppose the oracle regret is nondecreasing and concave. There is a universal $C$ such that, with probability at least $1-\delta$,
 \begin{align}
  \SwapAgn_D(\ell,\cH)
  \le {}& CL\biggl[
@@ -736,25 +350,15 @@ $C$ such that, with probability at least $1-\delta$,
 \end{align}
 \end{theorem}
 
-The proof uses a finite cover only for population transfer. The learner still
-optimizes over the original infinite class. For a fixed selector test $g$,
-Freedman's inequality transfers realized bias and mass to their conditional
-population values. It gives
-\[
+The proof uses a finite cover only for population transfer. The learner still optimizes over the original infinite class. For a fixed selector test $g$, Freedman's inequality transfers realized bias and mass to their conditional population values. It gives \[
  \begin{aligned}
  \operatorname{Bias}_D(g)
  \le{}&5\eta\operatorname{Mass}_D(g)\\
  &+\frac{C\{\sum_iR_\eta(n_i)+m/N^2+\lambda\}}{\eta m},
  \end{aligned}
-\]
-where
-$\lambda=(N+1)\log\mathcal N_\infty(\rho,\cH)+\log(1/\delta)$.
-At $\eta=1/10$, the first term cancels the negative mass in
-\eqref{eq:proper-offset}. Appendix~\ref{app:offline} gives the proof.
+\] where $\lambda=(N+1)\log\mathcal N_\infty(\rho,\cH)+\log(1/\delta)$. At $\eta=1/10$, the first term cancels the negative mass in \eqref{eq:proper-offset}. Appendix~\ref{app:offline} gives the proof.
 
-For bounded linear predictors,
-$\log\mathcal N_\infty(\rho,\cH)=O(d\log(B/\rho))$. Taking $\rho=1/m$ and
-optimizing $N$ gives the following.
+For bounded linear predictors, $\log\mathcal N_\infty(\rho,\cH)=O(d\log(B/\rho))$. Taking $\rho=1/m$ and optimizing $N$ gives the following.
 \begin{corollary}[Offline linear Brier rate]
 \label{cor:offline-linear}
 The historical predictor based on constrained Online Newton Step satisfies
@@ -766,22 +370,11 @@ The historical predictor based on constrained Online Newton Step satisfies
 with probability at least $1-\delta$.
 \end{corollary}
 
-The exponent and dimension dependence are also statistically sharp. The
-starting point is the batch multicalibration lower bound of
-\citet{collina2026sample}. Their Fano construction uses
-$k=\operatorname{polylog}(1/\epsilon)$ binary groups and requires
-$\widetilde\Omega(\epsilon^{-3})$ samples for mean ECE multicalibration. By
-the squared-loss equivalence of \citet{gopalan2023swap}, multicalibration
-error $\epsilon$ witnesses swap-agnostic squared-loss excess at least
-$\epsilon^2$ against a bounded linear span of those groups.
+The exponent and dimension dependence are also statistically sharp. The starting point is the batch multicalibration lower bound of \citet{collina2026sample}. Their Fano construction uses $k=\operatorname{polylog}(1/\epsilon)$ binary groups and requires $\widetilde\Omega(\epsilon^{-3})$ samples for mean ECE multicalibration. By the squared-loss equivalence of \citet{gopalan2023swap}, multicalibration error $\epsilon$ witnesses swap-agnostic squared-loss excess at least $\epsilon^2$ against a bounded linear span of those groups.
 
 \begin{theorem}[Offline joint lower bound]
 \label{thm:offline-lower}
-For every $C\log^4m\le d\le m/c_0$, there are a finite domain and a convex class of
-$[0,1]$-valued linear predictors with pseudodimension at most $d$, unit-norm
-features, and squared parameter radius $O(d)$ such that every possibly
-randomized learner outputting a $[0,1]$-valued predictor from $m$ i.i.d.
-samples satisfies
+For every $C\log^4m\le d\le m/c_0$, there are a finite domain and a convex class of $[0,1]$-valued linear predictors with pseudodimension at most $d$, unit-norm features, and squared parameter radius $O(d)$ such that every possibly randomized learner outputting a $[0,1]$-valued predictor from $m$ i.i.d. samples satisfies
 \begin{equation}
  \sup_D\E\SwapAgn_D(\ell_B,\cH_d)
  \ge\widetilde\Omega\!\left(\left(\frac dm\right)^{2/3}\right).
@@ -790,46 +383,14 @@ samples satisfies
 \end{theorem}
 
 \begin{proof}[Proof sketch]
-The finite Fano family in \citet{collina2026sample}, together with the
-contrapositive direction of the equivalence in \citet{gopalan2023swap}, gives
-a prior for which any learner using $n$ samples has expected half-Brier swap
-excess $\widetilde\Omega(n^{-2/3})$ against a
-$k=\operatorname{polylog}(n)$ dimensional bounded linear class. Take $b$
-independent copies on disjoint context blocks and choose the block uniformly.
-The comparator parameter is a product, so swap excess is the average of the
-block excesses. A sample contains at most $2m/b$ observations from any fixed
-block with probability at least $1/2$. Conditional on all other blocks, those
-observations are the only information about its independent Fano parameter.
-The expected excess is therefore
-$\widetilde\Omega((b/m)^{2/3})$. Fix a common parameter budget
-$\bar k=C\log^4m$ that dominates every base instance used in the construction,
-pad unused coordinates, and take $b=\lfloor d/\bar k\rfloor$. Absorbing
-$\bar k$ into the polylogarithmic factor gives the result.
-Appendix~\ref{app:offline-lower} gives the product-prior and range details.
+The finite Fano family in \citet{collina2026sample}, together with the contrapositive direction of the equivalence in \citet{gopalan2023swap}, gives a prior for which any learner using $n$ samples has expected half-Brier swap excess $\widetilde\Omega(n^{-2/3})$ against a $k=\operatorname{polylog}(n)$ dimensional bounded linear class. Take $b$ independent copies on disjoint context blocks and choose the block uniformly. The comparator parameter is a product, so swap excess is the average of the block excesses. A sample contains at most $2m/b$ observations from any fixed block with probability at least $1/2$. Conditional on all other blocks, those observations are the only information about its independent Fano parameter. The expected excess is therefore $\widetilde\Omega((b/m)^{2/3})$. Fix a common parameter budget $\bar k=C\log^4m$ that dominates every base instance used in the construction, pad unused coordinates, and take $b=\lfloor d/\bar k\rfloor$. Absorbing $\bar k$ into the polylogarithmic factor gives the result. Appendix~\ref{app:offline-lower} gives the product-prior and range details.
 \end{proof}
 
 \section{Discussion and Limitations}
 
-The reduction shows that the relevant primitive is not ordinary residual
-correlation. It is offset regression, where disagreement with a comparator
-supplies the variance correction needed to realize random prediction levels.
-This explains why logarithmic square-loss regret changes the contextual swap
-rate while first-order multicalibration bounds do not.
-The countable-axis and multiscale-gate lower bounds further show that both
-complexity-interpolation exponents are intrinsic, rather than artifacts of
-bucketing the reduction. For $p>2$, the swap exponent strictly exceeds the
-ordinary online-regression exponent $1-1/p$
-\citep{rakhlin2014nonparametric}. The gain comes from letting each realized
-forecast level select a different gate.
+The reduction shows that the relevant primitive is not ordinary residual correlation. It is offset regression, where disagreement with a comparator supplies the variance correction needed to realize random prediction levels. This explains why logarithmic square-loss regret changes the contextual swap rate while first-order multicalibration bounds do not. The countable-axis and multiscale-gate lower bounds further show that both complexity-interpolation exponents are intrinsic, rather than artifacts of bucketing the reduction. For $p>2$, the swap exponent strictly exceeds the ordinary online-regression exponent $1-1/p$ \citep{rakhlin2014nonparametric}. The gain comes from letting each realized forecast level select a different gate.
 
-There are three limitations. First, the adversary cannot condition the current
-label on the fresh grid draw. Second, the online algorithm stores $N+1$
-regressor states, although it queries only logarithmically many and updates
-one, and the direct historical conversion stores $m$ states. Third, the
-generic proper-loss theorem requires a square-loss oracle for the induced
-canonical-slope class. Efficient oracles need not exist for arbitrary
-nonlinear hypothesis classes. Multiclass outcomes for the hypothesis-swap
-benchmark also remain open.
+There are three limitations. First, the adversary cannot condition the current label on the fresh grid draw. Second, the online algorithm stores $N+1$ regressor states, although it queries only logarithmically many and updates one, and the direct historical conversion stores $m$ states. Third, the generic proper-loss theorem requires a square-loss oracle for the induced canonical-slope class. Efficient oracles need not exist for arbitrary nonlinear hypothesis classes. Multiclass outcomes for the hypothesis-swap benchmark also remain open.
 
 \bibliography{references}
 
@@ -839,28 +400,14 @@ benchmark also remain open.
 \section{Proper-Loss and Offset Details}
 \label{app:proper}
 
-For $p,q\in[0,1]$, let
-$L_p(q)=\E_{Y\sim\Ber(p)}\ell(q,Y)$. The canonical representation is
-\[
- \ell(q,y)=L_q(q)+(y-q)\Delta_\ell(q).
-\]
-Subtracting the representations at $p$ and $q$ gives
+For $p,q\in[0,1]$, let $L_p(q)=\E_{Y\sim\Ber(p)}\ell(q,Y)$. The canonical representation is \[ \ell(q,y)=L_q(q)+(y-q)\Delta_\ell(q). \] Subtracting the representations at $p$ and $q$ gives
 \begin{equation}
  \ell(p,y)-\ell(q,y)
  =(y-p)(\Delta_\ell(p)-\Delta_\ell(q))
  -D_{F_\ell}(p,q),
  \label{eq:bregman}
 \end{equation}
-where $F_\ell(p)=-L_p(p)$ is convex. If the partial losses are
-$L$-Lipschitz, then $\Delta_\ell$ is continuous and
-$-\Delta_\ell(q)\in\partial F_\ell(q)$. Hence $F_\ell$ is differentiable and
-$F_\ell'=-\Delta_\ell$ is $2L$-Lipschitz. The standard
-co-coercivity inequality in one dimension gives
-\[
- D_{F_\ell}(p,q)
- \ge\frac{(\Delta_\ell(p)-\Delta_\ell(q))^2}{4L}.
-\]
-Substitution in \eqref{eq:bregman} proves \eqref{eq:proper-offset}.
+where $F_\ell(p)=-L_p(p)$ is convex. If the partial losses are $L$-Lipschitz, then $\Delta_\ell$ is continuous and $-\Delta_\ell(q)\in\partial F_\ell(q)$. Hence $F_\ell$ is differentiable and $F_\ell'=-\Delta_\ell$ is $2L$-Lipschitz. The standard co-coercivity inequality in one dimension gives \[ D_{F_\ell}(p,q) \ge\frac{(\Delta_\ell(p)-\Delta_\ell(q))^2}{4L}. \] Substitution in \eqref{eq:bregman} proves \eqref{eq:proper-offset}.
 
 For completeness, expanding the two square losses gives
 \begin{align*}
@@ -868,149 +415,63 @@ For completeness, expanding the two square losses gives
  &\quad=8\{(\eta zg-2\eta^2g^2)
  -(\eta za-2\eta^2a^2)\},
 \end{align*}
-which proves \eqref{eq:square-identity} and the oracle comparison used in
-Theorem~\ref{thm:generic}.
+which proves \eqref{eq:square-identity} and the oracle comparison used in Theorem~\ref{thm:generic}.
 
 \section{The Crossing Oracle and Supermartingale}
 \label{app:offset}
 
-Write $\rho=1/N$. In the interior case, let $a\ge0\ge b$ be the two oracle
-predictions at adjacent grid values $p$ and $p+\rho$. Put probability
-$\lambda=a/(a-b)$ on the right endpoint and $1-\lambda$ on the left. Then
-$(1-\lambda)a+\lambda b=0$. For any label $y$ committed before the draw,
+Write $\rho=1/N$. In the interior case, let $a\ge0\ge b$ be the two oracle predictions at adjacent grid values $p$ and $p+\rho$. Put probability $\lambda=a/(a-b)$ on the right endpoint and $1-\lambda$ on the left. Then $(1-\lambda)a+\lambda b=0$. For any label $y$ committed before the draw,
 \begin{align*}
  &\E[(y-p_I)a_I]\\
  &=(1-\lambda)(y-p)a+\lambda(y-p-\rho)b\\
  &=\rho(1-\lambda)a
  \le\rho\sqrt{(1-\lambda)a^2+\lambda b^2}.
 \end{align*}
-At $p=0$ with $a\le0$, the product $ya$ is nonpositive. At $p=1$ with
-$a\ge0$, the product $(y-1)a$ is nonpositive.
+At $p=0$ with $a\le0$, the product $ya$ is nonpositive. At $p=1$ with $a\ge0$, the product $(y-1)a$ is nonpositive.
 
-We use the following scalar inequality from the Bernstein potential of
-\citet{okoroafor2026fast}. For $\eta\le1/4$, $|a|\le1$, and $|z|\le1$,
+We use the following scalar inequality from the Bernstein potential of \citet{okoroafor2026fast}. For $\eta\le1/4$, $|a|\le1$, and $|z|\le1$,
 \begin{equation}
  \exp(\eta za-2\eta^2a^2)
  \le1+\eta za-\frac{\eta^2a^2}{4}.
  \label{eq:bernstein-scalar}
 \end{equation}
-Condition on the past, the current context, the announced grid mixture, and
-the nonanticipating label, but not the fresh draw. The preceding crossing
-bound and \eqref{eq:bernstein-scalar} imply
+Condition on the past, the current context, the announced grid mixture, and the nonanticipating label, but not the fresh draw. The preceding crossing bound and \eqref{eq:bernstein-scalar} imply
 \begin{align*}
  \E_t e^{\eta z_ta_t-2\eta^2a_t^2}
  &\le1+\eta\rho\sqrt{\E_ta_t^2}
  -\frac{\eta^2}{4}\E_ta_t^2\\
  &\le e^{2\rho^2}.
 \end{align*}
-The last line uses
-$\eta\rho\sqrt A\le\eta^2A/8+2\rho^2$.
-Thus
-\[
- \exp\!\left(\sum_{s=1}^t
- [\eta z_sa_s-2\eta^2a_s^2]-2t\rho^2\right)
-\]
-is a nonnegative supermartingale. Markov's inequality proves
-Lemma~\ref{lem:offset-control}.
+The last line uses $\eta\rho\sqrt A\le\eta^2A/8+2\rho^2$. Thus \[ \exp\!\left(\sum_{s=1}^t [\eta z_sa_s-2\eta^2a_s^2]-2t\rho^2\right) \] is a nonnegative supermartingale. Markov's inequality proves Lemma~\ref{lem:offset-control}.
 
 \section{Expanded Proof of the Online Bound}
 \label{app:online}
 
-Fix a selector $\phi$ and abbreviate
-$g_t=g_{p_t,\phi(p_t)}(x_t)$. In bucket $i$, the oracle guarantee and the
-identity in Appendix~\ref{app:proper} give
-\[
- \sum_{t:p_t=p_i}[\eta z_tg_t-2\eta^2g_t^2]
- \le
- \sum_{t:p_t=p_i}[\eta z_ta_t-2\eta^2a_t^2]
- +\frac18R_\eta(n_i).
-\]
-Sum over buckets and invoke Lemma~\ref{lem:offset-control}. At $\eta=1/4$,
-\[
- 2Lz_tg_t-Lg_t^2
- =8L[\eta z_tg_t-2\eta^2g_t^2].
-\]
-Equation \eqref{eq:proper-offset} proves \eqref{eq:generic-bound}. No union
-bound over selectors appears because \eqref{eq:oracle-regret} holds against
-every comparator on the realized bucket subsequence.
+Fix a selector $\phi$ and abbreviate $g_t=g_{p_t,\phi(p_t)}(x_t)$. In bucket $i$, the oracle guarantee and the identity in Appendix~\ref{app:proper} give \[ \sum_{t:p_t=p_i}[\eta z_tg_t-2\eta^2g_t^2] \le \sum_{t:p_t=p_i}[\eta z_ta_t-2\eta^2a_t^2] +\frac18R_\eta(n_i). \] Sum over buckets and invoke Lemma~\ref{lem:offset-control}. At $\eta=1/4$, \[ 2Lz_tg_t-Lg_t^2 =8L[\eta z_tg_t-2\eta^2g_t^2]. \] Equation \eqref{eq:proper-offset} proves \eqref{eq:generic-bound}. No union bound over selectors appears because \eqref{eq:oracle-regret} holds against every comparator on the realized bucket subsequence.
 
-If $R$ is concave, Jensen's inequality gives
-\[
- \sum_{i=0}^NR(n_i)
- \le(N+1)R\!\left(\frac{T}{N+1}\right).
-\]
-For $R(n)=Cn^\alpha$, the two terms depending on $N$ are of order
-$CT^\alpha N^{1-\alpha}$ and $TN^{-2}$. Equating them yields
-$N\asymp(T^{1-\alpha}/C)^{1/(3-\alpha)}$ and exponent
-$(1+\alpha)/(3-\alpha)$.
+If $R$ is concave, Jensen's inequality gives \[ \sum_{i=0}^NR(n_i) \le(N+1)R\!\left(\frac{T}{N+1}\right). \] For $R(n)=Cn^\alpha$, the two terms depending on $N$ are of order $CT^\alpha N^{1-\alpha}$ and $TN^{-2}$. Equating them yields $N\asymp(T^{1-\alpha}/C)^{1/(3-\alpha)}$ and exponent $(1+\alpha)/(3-\alpha)$.
 
-For Brier loss, put $u_t=\phi(p_t)(x_t)-p_t$ and use
-\eqref{eq:brier-exact}. The same calculation at $\eta=1/4$ gives the sharper
-bound
-\[
- \SwapReg_T(\ell_B,\cH)
- \le\frac12\sum_iR_{1/4}(n_i)
- +\frac{8T}{N^2}+4\log\frac1\delta.
-\]
+For Brier loss, put $u_t=\phi(p_t)(x_t)-p_t$ and use \eqref{eq:brier-exact}. The same calculation at $\eta=1/4$ gives the sharper bound \[ \SwapReg_T(\ell_B,\cH) \le\frac12\sum_iR_{1/4}(n_i) +\frac{8T}{N^2}+4\log\frac1\delta. \]
 
 \section{Linear, Kernel, and Canonical-Link Oracles}
 \label{app:ons}
 
-For Brier loss in bucket $p_i$, let
-\[
- s_t(w)=4\eta(\langle w,x_t\rangle-p_i),
- \qquad z_t=y_t-p_i,
-\]
-and set $f_t(w)=[s_t(w)-z_t]^2$. If $w_t$ is the current iterate and
-$g_t=\nabla f_t(w_t)$, exact expansion gives, for every $w\in\cW$,
+For Brier loss in bucket $p_i$, let \[ s_t(w)=4\eta(\langle w,x_t\rangle-p_i), \qquad z_t=y_t-p_i, \] and set $f_t(w)=[s_t(w)-z_t]^2$. If $w_t$ is the current iterate and $g_t=\nabla f_t(w_t)$, exact expansion gives, for every $w\in\cW$,
 \begin{align*}
  f_t(w_t)-f_t(w)
  ={}&g_t^\top(w_t-w)\\[-1mm]
  &-[s_t(w_t)-s_t(w)]^2.
 \end{align*}
-Both $s_t(w_t)$ and $z_t$ lie in $[-1,1]$. Hence
-\[
- f_t(w_t)-f_t(w)
- \le g_t^\top(w_t-w)-\frac{[g_t^\top(w_t-w)]^2}{16}.
-\]
-Run projected Online Newton Step with curvature parameter $1/8$, initial
-matrix $A_0=I/d$, and $A_t=A_{t-1}+g_tg_t^\top$. Its update is
-\[
- w_{t+1}=\Pi_{\cW}^{A_t}(w_t-8A_t^{-1}g_t).
-\]
-The metric projection inequality and the preceding curvature bound telescope
-to
-\[
- \sum_t[f_t(w_t)-f_t(w)]
- \le\frac1{16}\|w_1-w\|_{A_0}^2
- +4\sum_tg_t^\top A_t^{-1}g_t.
-\]
-The determinant lemma bounds the final sum by
-$\log(\det A_{n_i}/\det A_0)$ \citep{hazan2007logarithmic}. Therefore
+Both $s_t(w_t)$ and $z_t$ lie in $[-1,1]$. Hence \[ f_t(w_t)-f_t(w) \le g_t^\top(w_t-w)-\frac{[g_t^\top(w_t-w)]^2}{16}. \] Run projected Online Newton Step with curvature parameter $1/8$, initial matrix $A_0=I/d$, and $A_t=A_{t-1}+g_tg_t^\top$. Its update is \[ w_{t+1}=\Pi_{\cW}^{A_t}(w_t-8A_t^{-1}g_t). \] The metric projection inequality and the preceding curvature bound telescope to \[ \sum_t[f_t(w_t)-f_t(w)] \le\frac1{16}\|w_1-w\|_{A_0}^2 +4\sum_tg_t^\top A_t^{-1}g_t. \] The determinant lemma bounds the final sum by $\log(\det A_{n_i}/\det A_0)$ \citep{hazan2007logarithmic}. Therefore
 \begin{align*}
  R_{\eta,i}(n_i)
  \le{}& C_W+C\log\frac{\det A_{n_i}}{\det A_0}\\
  \le{}& C_W+C\log\det\!\left(I+16d
  \sum_{t\in S_i}x_tx_t^\top\right).
 \end{align*}
-The first line uses
-$\|w-w_1\|_2^2/d\le4C_W$, and the second uses
-$g_tg_t^\top\preceq16x_tx_t^\top$. The regret is therefore
-$O(d\log(1+n_i))$. Matrix updates take $O(d^2)$ time, in addition to the
-assumed quadratic projection. Since $w_t\in\cW$, the oracle prediction
-$a_{t,i}=\langle w_t,x_t\rangle-p_i$ has the required endpoint signs.
+The first line uses $\|w-w_1\|_2^2/d\le4C_W$, and the second uses $g_tg_t^\top\preceq16x_tx_t^\top$. The regret is therefore $O(d\log(1+n_i))$. Matrix updates take $O(d^2)$ time, in addition to the assumed quadratic projection. Since $w_t\in\cW$, the oracle prediction $a_{t,i}=\langle w_t,x_t\rangle-p_i$ has the required endpoint signs.
 
-We next prove Corollary~\ref{cor:kernel}. Fix one bucket and index its selected
-subsequence by $s$. Put $\psi_s=\psi(x_s)$ and define
-\[
- A_{s-1}=\lambda I+\sum_{u<s}\psi_u\otimes\psi_u,
- \qquad b_{s-1}=\sum_{u<s}y_u\psi_u.
-\]
-Online ridge forms
-$m_s=\langle A_{s-1}^{-1}b_{s-1},\psi_s\rangle$ and predicts
-$q_s=\Pi_{[0,1]}(m_s)$. Let
-$d_s=\langle\psi_s,A_{s-1}^{-1}\psi_s\rangle$. Completing the square after
-each rank-one update gives the exact sequential identity
+We next prove Corollary~\ref{cor:kernel}. Fix one bucket and index its selected subsequence by $s$. Put $\psi_s=\psi(x_s)$ and define \[ A_{s-1}=\lambda I+\sum_{u<s}\psi_u\otimes\psi_u, \qquad b_{s-1}=\sum_{u<s}y_u\psi_u. \] Online ridge forms $m_s=\langle A_{s-1}^{-1}b_{s-1},\psi_s\rangle$ and predicts $q_s=\Pi_{[0,1]}(m_s)$. Let $d_s=\langle\psi_s,A_{s-1}^{-1}\psi_s\rangle$. Completing the square after each rank-one update gives the exact sequential identity
 \begin{equation}
  \begin{aligned}
  \sum_s\frac{(y_s-m_s)^2}{1+d_s}
@@ -1019,79 +480,29 @@ each rank-one update gives the exact sequential identity
  \end{aligned}
  \label{eq:ridge-identity}
 \end{equation}
-Indeed, before update $s$ the regularized objective equals its minimum plus
-$\|w-A_{s-1}^{-1}b_{s-1}\|_{A_{s-1}}^2$. Minimizing after adding the new
-square increases its minimum by $(y_s-m_s)^2/(1+d_s)$, which proves
-\eqref{eq:ridge-identity} by induction.
+Indeed, before update $s$ the regularized objective equals its minimum plus $\|w-A_{s-1}^{-1}b_{s-1}\|_{A_{s-1}}^2$. Minimizing after adding the new square increases its minimum by $(y_s-m_s)^2/(1+d_s)$, which proves \eqref{eq:ridge-identity} by induction.
 
-Write $e_s=y_s-q_s$. Projection toward $[0,1]$ cannot increase loss because
-$y_s\in[0,1]$, and $e_s^2\le1$. Therefore
-\[
- e_s^2
- =\frac{e_s^2}{1+d_s}+\frac{d_se_s^2}{1+d_s}
- \le\frac{(y_s-m_s)^2}{1+d_s}+\frac{d_s}{1+d_s}.
-\]
-The determinant lemma and $d/(1+d)\le\log(1+d)$ imply, for the bucket
-covariance $C_i$,
-\[
- \sum_s\frac{d_s}{1+d_s}
- \le\log\det(I+C_i/\lambda).
-\]
-Comparing the minimum in \eqref{eq:ridge-identity} with any
-$h_w\in\cH_B$ proves the pathwise bucket regret bound
-\[
- R_i\le\lambda B^2+\log\det(I+C_i/\lambda).
-\]
-Clipping also ensures $q_s-p_i\ge0$ at $p_i=0$ and $q_s-p_i\le0$ at
-$p_i=1$, so the crossing oracle remains valid. Finally,
-$\sum_iC_i=C_T$ and concavity of $C\mapsto\log\det(I+C/\lambda)$ gives
-\[
+Write $e_s=y_s-q_s$. Projection toward $[0,1]$ cannot increase loss because $y_s\in[0,1]$, and $e_s^2\le1$. Therefore \[ e_s^2 =\frac{e_s^2}{1+d_s}+\frac{d_se_s^2}{1+d_s} \le\frac{(y_s-m_s)^2}{1+d_s}+\frac{d_s}{1+d_s}. \] The determinant lemma and $d/(1+d)\le\log(1+d)$ imply, for the bucket covariance $C_i$, \[ \sum_s\frac{d_s}{1+d_s} \le\log\det(I+C_i/\lambda). \] Comparing the minimum in \eqref{eq:ridge-identity} with any $h_w\in\cH_B$ proves the pathwise bucket regret bound \[ R_i\le\lambda B^2+\log\det(I+C_i/\lambda). \] Clipping also ensures $q_s-p_i\ge0$ at $p_i=0$ and $q_s-p_i\le0$ at $p_i=1$, so the crossing oracle remains valid. Finally, $\sum_iC_i=C_T$ and concavity of $C\mapsto\log\det(I+C/\lambda)$ gives \[
  \begin{aligned}
  \sum_{i=0}^N\log\det(I+C_i/\lambda)
  \le{}&(N+1)\\[-1mm]
  &\mathrel{}\cdot\log\det\!\left(I+\frac{C_T}{\lambda(N+1)}\right).
  \end{aligned}
-\]
-Substitution into the sharper Brier bound proves
-\eqref{eq:kernel-upper}. The rank statement follows from
-$\operatorname{tr}(C_T)\le\kappa^2T$ and the arithmetic-geometric mean
-inequality applied to its nonzero eigenvalues.
+\] Substitution into the sharper Brier bound proves \eqref{eq:kernel-upper}. The rank statement follows from $\operatorname{tr}(C_T)\le\kappa^2T$ and the arithmetic-geometric mean inequality applied to its nonzero eigenvalues.
 
-For a general proper loss on $I=[a,b]$, use a grid of width $(b-a)/N$ and
-replace the endpoint buckets by $a,b$. If
-$r_\ell(h_w(x))=\langle w,x\rangle$, then the oracle prediction
-\[
- a_{t,i}=\frac{\langle w_t,x_t\rangle-r_\ell(p_i)}{2L}
-\]
-lies in the convex range of the generic test class and has the endpoint
-signs. The same exact quadratic and ONS argument gives $O(d\log(1+n))$
-regret under the corresponding radius and efficient-projection assumptions.
-For the offline cover statement, also
-assume the inverse of $r_\ell$ is $K$-Lipschitz on $r_\ell(I)$. A Euclidean
-$\rho/K$ parameter net then induces a uniform $\rho$ prediction-space cover.
+For a general proper loss on $I=[a,b]$, use a grid of width $(b-a)/N$ and replace the endpoint buckets by $a,b$. If $r_\ell(h_w(x))=\langle w,x\rangle$, then the oracle prediction \[ a_{t,i}=\frac{\langle w_t,x_t\rangle-r_\ell(p_i)}{2L} \] lies in the convex range of the generic test class and has the endpoint signs. The same exact quadratic and ONS argument gives $O(d\log(1+n))$ regret under the corresponding radius and efficient-projection assumptions. For the offline cover statement, also assume the inverse of $r_\ell$ is $K$-Lipschitz on $r_\ell(I)$. A Euclidean $\rho/K$ parameter net then induces a uniform $\rho$ prediction-space cover.
 
 \section{Offline Transfer}
 \label{app:offline}
 
-Fix a selector from a finite uniform cover and write $g_t$ for its test on
-training round $t$. Let
-\[
- Z_t=(Y_t-p_t)g_t,
- \qquad Q_t=g_t^2,
-\]
-and let $\mu_t=\E_tZ_t$, $\nu_t=\E_tQ_t$. The conditional expectation is over
-a fresh i.i.d. example and the online algorithm's fresh prediction draw. If
-$V=\sum_t\nu_t$, fixed-time Freedman inequalities give, with probability at
-least $1-2e^{-\lambda}$,
+Fix a selector from a finite uniform cover and write $g_t$ for its test on training round $t$. Let \[ Z_t=(Y_t-p_t)g_t, \qquad Q_t=g_t^2, \] and let $\mu_t=\E_tZ_t$, $\nu_t=\E_tQ_t$. The conditional expectation is over a fresh i.i.d. example and the online algorithm's fresh prediction draw. If $V=\sum_t\nu_t$, fixed-time Freedman inequalities give, with probability at least $1-2e^{-\lambda}$,
 \begin{align}
  \sum_tQ_t&\le2V+2\lambda,
  \label{eq:mass-transfer}\\
  \sum_t\mu_t&\le\sum_tZ_t+\sqrt{2V\lambda}+\frac{4\lambda}{3}.
  \label{eq:bias-transfer}
 \end{align}
-The first bound uses $Q_t\in[0,1]$. For the second, note that
-$\E_t[(Z_t-\mu_t)^2]\le\nu_t$ and rescale the martingale difference by two
-\citep{cesabianchi2006prediction}.
+The first bound uses $Q_t\in[0,1]$. For the second, note that $\E_t[(Z_t-\mu_t)^2]\le\nu_t$ and rescale the martingale difference by two \citep{cesabianchi2006prediction}.
 
 The online oracle and supermartingale bounds imply
 \begin{align*}
@@ -1099,105 +510,39 @@ The online oracle and supermartingale bounds imply
  B&=\frac18\sum_iR_\eta(n_i)+\frac{2m}{N^2}
  +\log\frac3\delta.
 \end{align*}
-Combining this display with \eqref{eq:mass-transfer} and
-\eqref{eq:bias-transfer}, then using
-$\sqrt{2V\lambda}\le\eta V+\lambda/(2\eta)$, gives
+Combining this display with \eqref{eq:mass-transfer} and \eqref{eq:bias-transfer}, then using $\sqrt{2V\lambda}\le\eta V+\lambda/(2\eta)$, gives
 \begin{equation}
  \frac1m\sum_t\mu_t
  \le5\eta\frac Vm+\frac{B+C\lambda}{\eta m}.
  \label{eq:offline-second-order}
 \end{equation}
-The historical mixture identities are
-\[
- \operatorname{Bias}_D(g,\widehat p)=\frac1m\sum_t\mu_t,
- \qquad
- \operatorname{Mass}_D(g,\widehat p)=\frac Vm.
-\]
+The historical mixture identities are \[ \operatorname{Bias}_D(g,\widehat p)=\frac1m\sum_t\mu_t, \qquad \operatorname{Mass}_D(g,\widehat p)=\frac Vm. \]
 
-Let $K=\mathcal N_\infty(\rho,\cH)$. There are $K^{N+1}$ selectors from the
-cover. Set
-$\lambda=(N+1)\log K+\log(6/\delta)$ and union bound
-\eqref{eq:offline-second-order}. At $\eta=1/10$, multiplying the bias by $2L$
-cancels $L$ times the population mass in \eqref{eq:proper-offset}. Finally,
-replace an arbitrary selector hypothesis in each bucket by its cover element.
-The $L$-Lipschitz loss changes by at most $L\rho$. Jensen's inequality for the
-oracle regrets proves Theorem~\ref{thm:offline}.
+Let $K=\mathcal N_\infty(\rho,\cH)$. There are $K^{N+1}$ selectors from the cover. Set $\lambda=(N+1)\log K+\log(6/\delta)$ and union bound \eqref{eq:offline-second-order}. At $\eta=1/10$, multiplying the bias by $2L$ cancels $L$ times the population mass in \eqref{eq:proper-offset}. Finally, replace an arbitrary selector hypothesis in each bucket by its cover element. The $L$-Lipschitz loss changes by at most $L\rho$. Jensen's inequality for the oracle regrets proves Theorem~\ref{thm:offline}.
 
-For Brier loss, repeat the proof with $u=h(x)-p$ and
-\eqref{eq:brier-exact}. The cancellation at $\eta=1/10$ is exact and the same
-rate follows with a smaller universal constant.
+For Brier loss, repeat the proof with $u=h(x)-p$ and \eqref{eq:brier-exact}. The cancellation at $\eta=1/10$ is exact and the same rate follows with a smaller universal constant.
 
 \section{Lower-Bound Details}
 \label{app:lower}
 
-We first recall the black-box consequence proved by
-\citet{okoroafor2026fast} from \citet{hu2026optimal}. There is a fixed domain
-$\mathcal X_\star=[1/4,3/4]\times[0,1/8]$ and the three fixed hypotheses
-\[
-h_0(q,s)=q,
-\quad h_+(q,s)=q+s,
-\quad h_-(q,s)=q-s
-\]
-such that every randomized forecaster admits a nonanticipating distribution
-with expected half-Brier swap regret at least $cn^{1/3}$ over $n$ rounds. The
-statement applies after conditioning on any initial public history because the
-learner's continuation is still an arbitrary randomized forecaster.
+We first recall the black-box consequence proved by \citet{okoroafor2026fast} from \citet{hu2026optimal}. There is a fixed domain $\mathcal X_\star=[1/4,3/4]\times[0,1/8]$ and the three fixed hypotheses \[ h_0(q,s)=q, \quad h_+(q,s)=q+s, \quad h_-(q,s)=q-s \] such that every randomized forecaster admits a nonanticipating distribution with expected half-Brier swap regret at least $cn^{1/3}$ over $n$ rounds. The statement applies after conditioning on any initial public history because the learner's continuation is still an arbitrary randomized forecaster.
 
-For the direct sum, use the domain
-$\mathcal X_d=[d]\times\mathcal X_\star$ and
-\[
- \cH_d=\{(j,q,s)\mapsto q+sw_j:w\in[-1,1]^d\}.
-\]
-This class is an affine translate of homogeneous linear functions with
-features $se_j$, so $\Pdim(\cH_d)\le d$. For the reverse inequality, fix
-$s>0$, take one point with $q=1/2$ for each $j$, and use threshold $1/2$.
-Choosing the signs of $w_1,\ldots,w_d$ realizes every dichotomy. Hence
-$\Pdim(\cH_d)=d$.
+For the direct sum, use the domain $\mathcal X_d=[d]\times\mathcal X_\star$ and \[ \cH_d=\{(j,q,s)\mapsto q+sw_j:w\in[-1,1]^d\}. \] This class is an affine translate of homogeneous linear functions with features $se_j$, so $\Pdim(\cH_d)\le d$. For the reverse inequality, fix $s>0$, take one point with $q=1/2$ for each $j$, and use threshold $1/2$. Choosing the signs of $w_1,\ldots,w_d$ realizes every dichotomy. Hence $\Pdim(\cH_d)=d$.
 
-Partition the first $dn$ rounds into $d$ contiguous blocks. In block $j$,
-present contexts $(j,q_t,s_t)$ from an independent copy of the
-one-dimensional hard process. A selector $p\mapsto h_{w(p)}$ chooses every
-coordinate $w_j(p)$ independently. Restricting each coordinate to
-$\{0,+1,-1\}$ shows pointwise that
-\[
+Partition the first $dn$ rounds into $d$ contiguous blocks. In block $j$, present contexts $(j,q_t,s_t)$ from an independent copy of the one-dimensional hard process. A selector $p\mapsto h_{w(p)}$ chooses every coordinate $w_j(p)$ independently. Restricting each coordinate to $\{0,+1,-1\}$ shows pointwise that \[
  \begin{aligned}
  \SwapReg_{dn}(\ell_B,\cH_d)
  &\ge\sum_{j=1}^d \SwapReg_n^{(j)}\\[-1mm]
  &\qquad(\ell_B,\{h_0,h_+,h_-\}).
  \end{aligned}
-\]
-At the start of block $j$, condition on the public history. The learner's
-restriction to the block is a valid randomized forecaster for the
-one-dimensional lower bound. Invoke its hard process with fresh randomness.
-This continuation is nonanticipating, and taking conditional expectations and
-summing gives $cdn^{1/3}$. If $T$ is not a multiple of $d$, ignore the
-remaining rounds in the block construction and take $n=\lfloor T/d\rfloor$.
-On each remaining round, present $(j,1/2,0)$. All comparators then predict
-$1/2$. Of the labels zero and one, at least one makes the conditional expected
-half-Brier excess nonnegative because their average is
-$\E_t[(p_t-1/2)^2]/2$. Choosing that label before the fresh prediction draw
-preserves the lower bound. This proves Theorem~\ref{thm:lower}.
+\] At the start of block $j$, condition on the public history. The learner's restriction to the block is a valid randomized forecaster for the one-dimensional lower bound. Invoke its hard process with fresh randomness. This continuation is nonanticipating, and taking conditional expectations and summing gives $cdn^{1/3}$. If $T$ is not a multiple of $d$, ignore the remaining rounds in the block construction and take $n=\lfloor T/d\rfloor$. On each remaining round, present $(j,1/2,0)$. All comparators then predict $1/2$. Of the labels zero and one, at least one makes the conditional expected half-Brier excess nonnegative because their average is $\E_t[(p_t-1/2)^2]/2$. Choosing that label before the fresh prediction draw preserves the lower bound. This proves Theorem~\ref{thm:lower}.
 
 \section{Sequential-Entropy Lower-Bound Details}
 \label{app:entropy-lower}
 
 \subsection{Low-Entropy Regime}
 
-We first extract the scale in the one-dimensional lower bound. The
-recalibration theorem of \citet{hu2026optimal}, in the black-box form used by
-\citet{okoroafor2026fast}, gives constants $c_0,\epsilon_0>0$ such that its
-hard process exists whenever
-$n\le c_0\epsilon^{-3}$ and $\epsilon\le\epsilon_0$. In the proof of the
-fixed three-hypothesis reduction, take
-\[
- \epsilon=(c_0/n)^{1/3},\qquad s_n=\epsilon/2.
-\]
-If expected unscaled square-loss swap regret were at most
-$n\epsilon^2/64$, that proof would give both expected calibration error at
-most $\epsilon$ and expected external excess at most $\epsilon^2$, a
-contradiction. Thus, for all sufficiently large $n$, the hypotheses
-$q,q+s_n,q-s_n$ force expected half-Brier swap regret at least
-$n\epsilon^2/128=cn^{1/3}$. In particular,
+We first extract the scale in the one-dimensional lower bound. The recalibration theorem of \citet{hu2026optimal}, in the black-box form used by \citet{okoroafor2026fast}, gives constants $c_0,\epsilon_0>0$ such that its hard process exists whenever $n\le c_0\epsilon^{-3}$ and $\epsilon\le\epsilon_0$. In the proof of the fixed three-hypothesis reduction, take \[ \epsilon=(c_0/n)^{1/3},\qquad s_n=\epsilon/2. \] If expected unscaled square-loss swap regret were at most $n\epsilon^2/64$, that proof would give both expected calibration error at most $\epsilon$ and expected external excess at most $\epsilon^2$, a contradiction. Thus, for all sufficiently large $n$, the hypotheses $q,q+s_n,q-s_n$ force expected half-Brier swap regret at least $n\epsilon^2/128=cn^{1/3}$. In particular,
 \begin{equation}
  s_n=Kn^{-1/3}
  \label{eq:hard-scale}
@@ -1212,293 +557,80 @@ Fix $p>0$, set $a_j=j^{-1/p}$, and take
  \end{aligned}
  \label{eq:axis-class}
 \end{equation}
-This is a fixed convex class with range in $[1/8,7/8]$. We next prove its
-entropy claim. Constants from the half-Brier offset normalization can be
-absorbed into $\beta$, so it is enough to cover $\cH_p$ itself. Given
-$\beta>0$, retain the first
-$m=\lfloor(4\beta)^{-p}\rfloor$ coordinates and set the tail coordinates to
-zero. The tail changes a prediction by at most $\beta/2$. On coordinate
-$j\le m$, use a scalar net with coordinate accuracy $4\beta/a_j$. This also
-changes a prediction by at most $\beta/2$ and gives
-\[
+This is a fixed convex class with range in $[1/8,7/8]$. We next prove its entropy claim. Constants from the half-Brier offset normalization can be absorbed into $\beta$, so it is enough to cover $\cH_p$ itself. Given $\beta>0$, retain the first $m=\lfloor(4\beta)^{-p}\rfloor$ coordinates and set the tail coordinates to zero. The tail changes a prediction by at most $\beta/2$. On coordinate $j\le m$, use a scalar net with coordinate accuracy $4\beta/a_j$. This also changes a prediction by at most $\beta/2$ and gives \[
  \begin{aligned}
  \log |\mathcal V_\beta|
  &\le\sum_{j=1}^m\log\left(2+\frac{a_j}{4\beta}\right)\\
  &\le C_pm=O_p(\beta^{-p}).
  \end{aligned}
-\]
-The second inequality follows by comparing the normalized sum with the
-integral of $\log(2+x^{-1/p})$ on $(0,1]$. This deterministic uniform cover
-is also a sequential $\ell_2$ cover on every context tree.
+\] The second inequality follows by comparing the normalized sum with the integral of $\log(2+x^{-1/p})$ on $(0,1]$. This deterministic uniform cover is also a sequential $\ell_2$ cover on every context tree.
 
-For the reverse bound, take
-$m=\lfloor(c/\beta)^p\rfloor$ for a sufficiently small constant $c>0$.
-Cycle the contexts $(j,1/2,1/8)$, $j\in[m]$, to fill any horizon $n\ge m$.
-A constant-distance binary code supplies
-$\exp(c_pm)$ vectors in $\{-1,+1\}^m$ with pairwise Hamming distance at least
-$m/4$. Each context occurs at least $\lfloor n/m\rfloor\ge n/(2m)$ times,
-so their empirical $\ell_2$ prediction distance is at least a universal
-constant times $a_m$. Choosing $c$ small enough makes this exceed
-$2\beta$ even after the half-Brier offset normalization. Hence every
-sequential $\beta$-cover on this tree has
-logarithmic size $\Omega_p(\beta^{-p})$. Translation and constant scaling in
-the Brier offset class preserve both entropy estimates.
+For the reverse bound, take $m=\lfloor(c/\beta)^p\rfloor$ for a sufficiently small constant $c>0$. Cycle the contexts $(j,1/2,1/8)$, $j\in[m]$, to fill any horizon $n\ge m$. A constant-distance binary code supplies $\exp(c_pm)$ vectors in $\{-1,+1\}^m$ with pairwise Hamming distance at least $m/4$. Each context occurs at least $\lfloor n/m\rfloor\ge n/(2m)$ times, so their empirical $\ell_2$ prediction distance is at least a universal constant times $a_m$. Choosing $c$ small enough makes this exceed $2\beta$ even after the half-Brier offset normalization. Hence every sequential $\beta$-cover on this tree has logarithmic size $\Omega_p(\beta^{-p})$. Translation and constant scaling in the Brier offset class preserve both entropy estimates.
 
-It remains to prove the regret lower bound. Set
-\[
- d=\lfloor\gamma_pT^{p/(p+3)}\rfloor,
- \qquad n=\lfloor T/d\rfloor,
-\]
-where $\gamma_p>0$ is a sufficiently small constant. For each $j\le d$,
-run one $n$-round hard process from \eqref{eq:hard-scale}. When that process
-presents $(q_t,s_n)$, present the context
-$(j,q_t,s_n/a_j)$ to the global learner. Since $a_j\ge a_d$ and
-\[
- \frac{s_n}{a_d}
- \le K(2d/T)^{1/3}d^{1/p}\le\frac18
-\]
-for small enough $\gamma_p$, every context belongs to $\mathcal X_p$.
-Choosing coordinate $w_j$ equal to $0,+1$, or $-1$ exactly realizes the three
-hard hypotheses in block $j$.
+It remains to prove the regret lower bound. Set \[ d=\lfloor\gamma_pT^{p/(p+3)}\rfloor, \qquad n=\lfloor T/d\rfloor, \] where $\gamma_p>0$ is a sufficiently small constant. For each $j\le d$, run one $n$-round hard process from \eqref{eq:hard-scale}. When that process presents $(q_t,s_n)$, present the context $(j,q_t,s_n/a_j)$ to the global learner. Since $a_j\ge a_d$ and \[ \frac{s_n}{a_d} \le K(2d/T)^{1/3}d^{1/p}\le\frac18 \] for small enough $\gamma_p$, every context belongs to $\mathcal X_p$. Choosing coordinate $w_j$ equal to $0,+1$, or $-1$ exactly realizes the three hard hypotheses in block $j$.
 
-Conditioning at the beginning of each block makes the learner's continuation
-an arbitrary randomized one-dimensional forecaster. Invoke fresh hard-process
-randomness and sum the conditional lower bounds. As in
-Appendix~\ref{app:lower}, a swap selector chooses all coordinates independently
-and leftover rounds have nonnegative expected excess. Therefore
-\[
- \E\SwapReg_T(\ell_B,\cH_p)
- \ge cdn^{1/3}
- =\Omega_p\left(T^{(p+1)/(p+3)}\right).
-\]
-For $0<p\le2$, this matches Corollary~\ref{cor:entropy} and proves
-Theorem~\ref{thm:entropy-lower} in the low-entropy regime.
+Conditioning at the beginning of each block makes the learner's continuation an arbitrary randomized one-dimensional forecaster. Invoke fresh hard-process randomness and sum the conditional lower bounds. As in Appendix~\ref{app:lower}, a swap selector chooses all coordinates independently and leftover rounds have nonnegative expected excess. Therefore \[ \E\SwapReg_T(\ell_B,\cH_p) \ge cdn^{1/3} =\Omega_p\left(T^{(p+1)/(p+3)}\right). \] For $0<p\le2$, this matches Corollary~\ref{cor:entropy} and proves Theorem~\ref{thm:entropy-lower} in the low-entropy regime.
 
 \subsection{High-Entropy Regime}
 
-Fix $p>2$. For every $m\ge1$, define
-\[
+Fix $p>2$. For every $m\ge1$, define \[
  \begin{aligned}
  K_m&=2^m,& b_m&=\frac{1}{16(m+1)^{1/p}},\\
  q_{m,j}&=\frac38+\frac{j-1}{4(K_m-1)},& j&\in[K_m].
  \end{aligned}
-\]
-Let the domain contain a null context $\varnothing$ and all triples
-$(m,j,k)$ with $m,k\ge1$ and $j\in[K_m]$. Define the baseline
-$q(\varnothing)=1/2$ and $q(m,j,k)=q_{m,j}$. Define the atomic class
+\] Let the domain contain a null context $\varnothing$ and all triples $(m,j,k)$ with $m,k\ge1$ and $j\in[K_m]$. Define the baseline $q(\varnothing)=1/2$ and $q(m,j,k)=q_{m,j}$. Define the atomic class
 \begin{equation}
  \mathcal A_p=\{q\}\cup
  \left\{h_{m,j,w}:m\ge1,\ j\in[K_m],\ w\in[-1,1]^{\mathbb N}\right\},
  \label{eq:gated-class}
 \end{equation}
-where every atom is $1/2$ at the null context and
-\[
+where every atom is $1/2$ at the null context and \[
  \begin{aligned}
  h_{m,j,w}(m',j',k)&=q_{m',j'}\\
  &\quad+\mathbf 1\{(m',j')=(m,j)\}b_mk^{-1/p}w_k.
 \end{aligned}
-\]
-Take $\cH_p=\operatorname{conv}(\mathcal A_p)$. This is a fixed convex class,
-and the range of every hypothesis lies in $[5/16,11/16]$.
+\] Take $\cH_p=\operatorname{conv}(\mathcal A_p)$. This is a fixed convex class, and the range of every hypothesis lies in $[5/16,11/16]$.
 
-We establish its entropy upper bound directly. Every $h\in\cH_p$ has a finite
-block representation
-\[
- h=q+\sum_g\alpha_gv_g,\qquad
- \alpha_g\ge0,\qquad \sum_g\alpha_g\le1,
-\]
-where $g=(m,j)$, the deviation $v_g$ is supported on gate $g$, and
-$|v_g(m,j,k)|\le b_mk^{-1/p}$. Fix $\beta>0$ and discard blocks with
-$\alpha_gb_m\le\beta/4$. The remaining scales satisfy
-$m\le C_p\beta^{-p}$. Moreover, their support can be encoded in
-$O_p(\beta^{-p})$ bits because a gate at scale $m$ has a self-delimiting
-$O(m)$-bit name and
-\[
- \sum_{g\ {m active}}m
- \le\frac4\beta
- \max_{m\le C_p\beta^{-p}}b_mm
- \le C_p\beta^{-p}.
-\]
-Here the first inequality uses
-$\sum_{g\ {m active}}1/b_m\le4/\beta$, which follows from the active-block
-condition and $\sum_g\alpha_g\le1$.
+We establish its entropy upper bound directly. Every $h\in\cH_p$ has a finite block representation \[ h=q+\sum_g\alpha_gv_g,\qquad \alpha_g\ge0,\qquad \sum_g\alpha_g\le1, \] where $g=(m,j)$, the deviation $v_g$ is supported on gate $g$, and $|v_g(m,j,k)|\le b_mk^{-1/p}$. Fix $\beta>0$ and discard blocks with $\alpha_gb_m\le\beta/4$. The remaining scales satisfy $m\le C_p\beta^{-p}$. Moreover, their support can be encoded in $O_p(\beta^{-p})$ bits because a gate at scale $m$ has a self-delimiting $O(m)$-bit name and \[ \sum_{g\ { m active}}m \le\frac4\beta \max_{m\le C_p\beta^{-p}}b_mm \le C_p\beta^{-p}. \] Here the first inequality uses $\sum_{g\ { m active}}1/b_m\le4/\beta$, which follows from the active-block condition and $\sum_g\alpha_g\le1$.
 
-For each active gate set
-$r_g=\lceil4\alpha_gb_m/\beta\rceil$. There are at most $C/\beta$ active
-gates, and each $r_g\le C/\beta$, so encoding these integers costs
-$O(\beta^{-1}\log(1/\beta))=O_p(\beta^{-p})$ bits. A scalar-axis net at block
-radius $r_g\beta/4$ and accuracy $\beta/4$ has logarithmic size at most
-$C_pr_g^p$, by the integral comparison used in the low-entropy proof. Finally,
-\[
- \sum_{g\ {m active}}r_g^p
- \le C_p\left\{\beta^{-p}\sum_g\alpha_g^pb_m^p
-       +\beta^{-1}\right\}
- \le C_p\beta^{-p}.
-\]
-The last step uses $b_m\le b_1$ and
-$\sum_g\alpha_g^p\le(\sum_g\alpha_g)^p\le1$. Since distinct blocks have
-disjoint support, the discarded blocks and blockwise nets give a static
-uniform $\beta$-cover. Thus
-$\log\mathcal N_2(\beta,\cH_p,n)\le C_p\beta^{-p}$ at every depth. Translation
-and scaling give the same bound for each induced Brier offset class.
+For each active gate set $r_g=\lceil4\alpha_gb_m/\beta\rceil$. There are at most $C/\beta$ active gates, and each $r_g\le C/\beta$, so encoding these integers costs $O(\beta^{-1}\log(1/\beta))=O_p(\beta^{-p})$ bits. A scalar-axis net at block radius $r_g\beta/4$ and accuracy $\beta/4$ has logarithmic size at most $C_pr_g^p$, by the integral comparison used in the low-entropy proof. Finally, \[ \sum_{g\ { m active}}r_g^p \le C_p\left\{\beta^{-p}\sum_g\alpha_g^pb_m^p +\beta^{-1}\right\} \le C_p\beta^{-p}. \] The last step uses $b_m\le b_1$ and $\sum_g\alpha_g^p\le(\sum_g\alpha_g)^p\le1$. Since distinct blocks have disjoint support, the discarded blocks and blockwise nets give a static uniform $\beta$-cover. Thus $\log\mathcal N_2(\beta,\cH_p,n)\le C_p\beta^{-p}$ at every depth. Translation and scaling give the same bound for each induced Brier offset class.
 
-For the reverse bound, fix the gate $(m,j)=(1,1)$. On that gate,
-$\mathcal A_p\subseteq\cH_p$ contains all sequences
-$q_{1,1}+b_1k^{-1/p}w_k$. Cycle the first
-$M=\lfloor(c_pb_1/\beta)^p\rfloor$ coordinates on a deterministic context
-tree. A constant-distance sign code on these coordinates has size
-$\exp(c_pM)$ and empirical $\ell_2$ separation greater than $2\beta$ whenever
-$n\ge M$. Thus the sequential covering entropy is
-$\Omega_p(\beta^{-p})$ for $n\ge C_p\beta^{-p}$. This proves the entropy claim.
+For the reverse bound, fix the gate $(m,j)=(1,1)$. On that gate, $\mathcal A_p\subseteq\cH_p$ contains all sequences $q_{1,1}+b_1k^{-1/p}w_k$. Cycle the first $M=\lfloor(c_pb_1/\beta)^p\rfloor$ coordinates on a deterministic context tree. A constant-distance sign code on these coordinates has size $\exp(c_pM)$ and empirical $\ell_2$ separation greater than $2\beta$ whenever $n\ge M$. Thus the sequential covering entropy is $\Omega_p(\beta^{-p})$ for $n\ge C_p\beta^{-p}$. This proves the entropy claim.
 
-It remains to prove the regret lower bound. For a sufficiently large horizon,
-set
-\[
+It remains to prove the regret lower bound. For a sufficiently large horizon, set \[
  \begin{aligned}
  m&=\left\lfloor\frac{\log_2(T\log T)}{2p+1}\right\rfloor,& K&=2^m,\\
  n&=\lfloor T/K\rfloor,& \beta&=b_mn^{-1/p}.
  \end{aligned}
-\]
-Use $K$ blocks of $n$ rounds. In block $j$, the contexts are $(m,j,k)$ for
-$k=1,\ldots,n$. Independently sample signs $\epsilon_{j,k}$ and then binary
-labels with means
-\[
- \E[Y_{j,k}\mid\epsilon_{j,k}]=q_{m,j}+\epsilon_{j,k}/8.
-\]
-These means lie in $[1/4,3/4]$. All signs and labels may be sampled before
-play. For each gate $j$, define the
-hindsight vector
-\[
- w_k^j=\frac{\epsilon_{j,k}\beta}{b_mk^{-1/p}}
- \quad(k\le n),
- \qquad w_k^j=0\quad(k>n).
-\]
-It is feasible because $k\le n$. Map every realized forecast $a$ to
-$h_{m,J(a),w^{J(a)}}$, where $J(a)$ is the index of a nearest anchor
-$q_{m,j}$, with ties broken deterministically. This is one valid swap selector.
+\] Use $K$ blocks of $n$ rounds. In block $j$, the contexts are $(m,j,k)$ for $k=1,\ldots,n$. Independently sample signs $\epsilon_{j,k}$ and then binary labels with means \[ \E[Y_{j,k}\mid\epsilon_{j,k}]=q_{m,j}+\epsilon_{j,k}/8. \] These means lie in $[1/4,3/4]$. All signs and labels may be sampled before play. For each gate $j$, define the hindsight vector \[ w_k^j=\frac{\epsilon_{j,k}\beta}{b_mk^{-1/p}} \quad(k\le n), \qquad w_k^j=0\quad(k>n). \] It is feasible because $k\le n$. Map every realized forecast $a$ to $h_{m,J(a),w^{J(a)}}$, where $J(a)$ is the index of a nearest anchor $q_{m,j}$, with ties broken deterministically. This is one valid swap selector.
 
-Consider a round in true block $j$ and condition on the history and forecast
-$a$. If $J(a)=j$, write $d=a-q_{m,j}$. Averaging over the fresh sign and label,
-the selected comparator's expected half-Brier gain is exactly
-\[
- \frac12d^2+\frac18\beta-\frac12\beta^2
- \ge \frac1{16}\beta.
-\]
-If $J(a)\ne j$, the selected gated hypothesis is inactive on the current
-context and predicts $q_{m,j}$. The anchor spacing is at least $1/(4K)$, so
-$|d|\ge1/(8K)$ and its expected gain is
-\[
- \frac12d^2\ge\frac{1}{128K^2}.
-\]
-Consequently every block round contributes at least
-$c\min\{\beta,K^{-2}\}$ in conditional expectation.
+Consider a round in true block $j$ and condition on the history and forecast $a$. If $J(a)=j$, write $d=a-q_{m,j}$. Averaging over the fresh sign and label, the selected comparator's expected half-Brier gain is exactly \[ \frac12d^2+\frac18\beta-\frac12\beta^2 \ge \frac1{16}\beta. \] If $J(a)\ne j$, the selected gated hypothesis is inactive on the current context and predicts $q_{m,j}$. The anchor spacing is at least $1/(4K)$, so $|d|\ge1/(8K)$ and its expected gain is \[ \frac12d^2\ge\frac{1}{128K^2}. \] Consequently every block round contributes at least $c\min\{\beta,K^{-2}\}$ in conditional expectation.
 
-The dyadic choice implies
-$K=\Theta_p((T\log T)^{1/(2p+1)})$, $m+1=\Theta_p(\log T)$, and
-\[
- \beta^p=\Theta_p\left(\frac{K}{T\log T}\right)
- =\Theta_p(K^{-2p}).
-\]
-Thus $\beta=\Theta_p(K^{-2})$. Also $Kn\ge T/2$ for large $T$. Summing
-the conditional bounds yields
+The dyadic choice implies $K=\Theta_p((T\log T)^{1/(2p+1)})$, $m+1=\Theta_p(\log T)$, and \[ \beta^p=\Theta_p\left(\frac{K}{T\log T}\right) =\Theta_p(K^{-2p}). \] Thus $\beta=\Theta_p(K^{-2})$. Also $Kn\ge T/2$ for large $T$. Summing the conditional bounds yields
 \begin{align*}
  \E\SwapReg_T(\ell_B,\cH_p)
  &\ge \frac{c_pT}{K^2}\\
  &\ge \frac{c_pT^{(2p-1)/(2p+1)}}{(\log T)^{2/(2p+1)}}.
 \end{align*}
-On the fewer than $K$ leftover rounds, present the null context. All hypotheses
-then predict $1/2$. One of the two labels has nonnegative conditional expected
-excess against $1/2$, since the average over both labels is
-$\E_t[(p_t-1/2)^2]/2$. Choosing that label before the fresh prediction draw
-preserves the lower bound. The randomized block construction also has a fixed
-oblivious realization attaining its expectation. This proves
-Theorem~\ref{thm:entropy-lower} for $p>2$.
+On the fewer than $K$ leftover rounds, present the null context. All hypotheses then predict $1/2$. One of the two labels has nonnegative conditional expected excess against $1/2$, since the average over both labels is $\E_t[(p_t-1/2)^2]/2$. Choosing that label before the fresh prediction draw preserves the lower bound. The randomized block construction also has a fixed oblivious realization attaining its expectation. This proves Theorem~\ref{thm:entropy-lower} for $p>2$.
 
 \section{Offline Product Lower Bound}
 \label{app:offline-lower}
 
-We spell out the reduction used in Theorem~\ref{thm:offline-lower}. Theorem 14
-of \citet{collina2026sample} constructs, for every sufficiently small
-$\epsilon$, a finite family of Bernoulli distributions and
-$k=O(\!\log^4(1/\epsilon))$ binary group functions such that any randomized
-learner achieving mean-ECE multicalibration error at most $\epsilon$ with
-probability $2/3$ needs
-\[
- n=\Omega\!\left(
- \frac{1}{\epsilon^3\log^3(1/\epsilon)}\right).
-\]
-Their proof uses a uniform prior over a finite code family and Fano's
-inequality. Hence its contrapositive is a Bayes statement for that prior, not
-only a pointwise worst-case statement.
+We spell out the reduction used in Theorem~\ref{thm:offline-lower}. Theorem 14 of \citet{collina2026sample} constructs, for every sufficiently small $\epsilon$, a finite family of Bernoulli distributions and $k=O(\!\log^4(1/\epsilon))$ binary group functions such that any randomized learner achieving mean-ECE multicalibration error at most $\epsilon$ with probability $2/3$ needs \[ n=\Omega\!\left( \frac{1}{\epsilon^3\log^3(1/\epsilon)}\right). \] Their proof uses a uniform prior over a finite code family and Fano's inequality. Hence its contrapositive is a Bayes statement for that prior, not only a pointwise worst-case statement.
 
-Write the binary groups as $c_1,\ldots,c_k$, put
-$\varphi(x)=(1,c_1(x),\ldots,c_k(x))/\sqrt{k+1}$, and define
-\[
+Write the binary groups as $c_1,\ldots,c_k$, put $\varphi(x)=(1,c_1(x),\ldots,c_k(x))/\sqrt{k+1}$, and define \[
  \begin{aligned}
  \cW_{\rm base}=\operatorname{conv}\{\sqrt{k+1}(pe_0+ae_j):
  &\ j\in[k],\ 0\le p\le1,\\[-1mm]
  &-p\le a\le1-p\}.
  \end{aligned}
-\]
-Let $\cH_{\rm base}=\{x\mapsto\langle w,\varphi(x)\rangle:
-w\in\cW_{\rm base}\}$. This class is convex, $[0,1]$-valued, has
-pseudodimension at most $k+1$, and satisfies $\|\varphi(x)\|_2\le1$ and
-$\sup_w\|w\|_2^2\le2(k+1)$. Ordinary mean-ECE
-multicalibration error is no larger than its swap counterpart. More directly,
-fix a binary group $c$ witnessing ordinary error and, at prediction level $p$,
-put
-\[
- a_p=\E[c(X)(Y-p)\mid p],
- \qquad h_p(x)=p+a_pc(x).
-\]
-If $a_p>0$, then $a_p\le1-p$, and if $a_p<0$, then $a_p\ge-p$. Thus
-$h_p\in[0,1]$. Expanding squared loss shows that its conditional improvement
-is at least $a_p^2$. Jensen's inequality over prediction levels makes the
-unscaled squared-loss improvement at least the square of the ordinary
-mean-ECE error. This is the contrapositive direction in the proof of
-Theorem 3.3 of \citet{gopalan2023swap}. Every $h_p$ belongs to
-$\cH_{\rm base}$.
+\] Let $\cH_{\rm base}=\{x\mapsto\langle w,\varphi(x)\rangle: w\in\cW_{\rm base}\}$. This class is convex, $[0,1]$-valued, has pseudodimension at most $k+1$, and satisfies $\|\varphi(x)\|_2\le1$ and $\sup_w\|w\|_2^2\le2(k+1)$. Ordinary mean-ECE multicalibration error is no larger than its swap counterpart. More directly, fix a binary group $c$ witnessing ordinary error and, at prediction level $p$, put \[ a_p=\E[c(X)(Y-p)\mid p], \qquad h_p(x)=p+a_pc(x). \] If $a_p>0$, then $a_p\le1-p$, and if $a_p<0$, then $a_p\ge-p$. Thus $h_p\in[0,1]$. Expanding squared loss shows that its conditional improvement is at least $a_p^2$. Jensen's inequality over prediction levels makes the unscaled squared-loss improvement at least the square of the ordinary mean-ECE error. This is the contrapositive direction in the proof of Theorem 3.3 of \citet{gopalan2023swap}. Every $h_p$ belongs to $\cH_{\rm base}$.
 
-The calculation applies to randomized prediction kernels because $a_p$
-conditions on the realized output, and arbitrary output laws can be quantized
-with arbitrarily small error \citep{collina2026sample}. Below their sample
-threshold, Fano and their decoding lemma force
-$\widetilde\Omega(n^{-1/3})$ mean-ECE error with constant probability, so the
-squared witness gives expected half-Brier swap excess at least
-\[
- c n^{-2/3}/\operatorname{polylog}(n).
-\]
+The calculation applies to randomized prediction kernels because $a_p$ conditions on the realized output, and arbitrary output laws can be quantized with arbitrarily small error \citep{collina2026sample}. Below their sample threshold, Fano and their decoding lemma force $\widetilde\Omega(n^{-1/3})$ mean-ECE error with constant probability, so the squared witness gives expected half-Brier swap excess at least \[ c n^{-2/3}/\operatorname{polylog}(n). \]
 
-Now take $b$ disjoint copies of the domain. Draw independent hard parameters
-$\theta_1,\ldots,\theta_b$ from the Fano prior and define $D_\theta$ by first
-drawing $J$ uniformly from $[b]$, then drawing from the $J$th hard
-distribution. The comparator class is the Cartesian product of the $b$
-bounded linear classes. It is representable by at most $b(k+1)$ parameters,
-its block-sparse features have norm at most one, and its squared parameter
-radius is at most $2b(k+1)$. Its restriction to each block is independent of
-all other parameter coordinates. Consequently, for every learned predictor,
-\[
- \SwapAgn_{D_\theta}(\ell_B,\cH)
- =\frac1b\sum_{j=1}^b
- \SwapAgn_{D_{\theta_j}}^{(j)}(\ell_B,\cH^{(j)}).
-\]
+Now take $b$ disjoint copies of the domain. Draw independent hard parameters $\theta_1,\ldots,\theta_b$ from the Fano prior and define $D_\theta$ by first drawing $J$ uniformly from $[b]$, then drawing from the $J$th hard distribution. The comparator class is the Cartesian product of the $b$ bounded linear classes. It is representable by at most $b(k+1)$ parameters, its block-sparse features have norm at most one, and its squared parameter radius is at most $2b(k+1)$. Its restriction to each block is independent of all other parameter coordinates. Consequently, for every learned predictor, \[ \SwapAgn_{D_\theta}(\ell_B,\cH) =\frac1b\sum_{j=1}^b \SwapAgn_{D_{\theta_j}}^{(j)}(\ell_B,\cH^{(j)}). \]
 
-Let $M_j$ be the number of training examples in block $j$. It is independent
-of $\theta_j$ and has mean $m/b$. Markov's inequality gives
-$\Pr(M_j\le2m/b)\ge1/2$. Conditional on $M_j$, on all samples from other
-blocks, and on all learner randomness used there, the learner restricted to
-block $j$ is an arbitrary learner for the one-block Fano prior with at most
-$2m/b$ samples. The other blocks carry no information about $\theta_j$.
-Applying the one-block Bayes lower bound and averaging over $j$ gives
-\[
- \E\SwapAgn_{D_\theta}(\ell_B,\cH)
- \ge \frac{c}{\operatorname{polylog}(m)}
- \left(\frac bm\right)^{2/3}.
-\]
-Set $\bar k=C_1\log^4m$ to dominate all relevant base dimensions, pad each
-block, and take $b=\lfloor d/\bar k\rfloor$. Then $b\ge1$, the product uses at
-most $d$ parameters, and its Bayes bound is
-$\widetilde\Omega((d/m)^{2/3})$. Some deterministic $\theta$ attains this
-average, proving \eqref{eq:offline-lower}.
+Let $M_j$ be the number of training examples in block $j$. It is independent of $\theta_j$ and has mean $m/b$. Markov's inequality gives $\Pr(M_j\le2m/b)\ge1/2$. Conditional on $M_j$, on all samples from other blocks, and on all learner randomness used there, the learner restricted to block $j$ is an arbitrary learner for the one-block Fano prior with at most $2m/b$ samples. The other blocks carry no information about $\theta_j$. Applying the one-block Bayes lower bound and averaging over $j$ gives \[ \E\SwapAgn_{D_\theta}(\ell_B,\cH) \ge \frac{c}{\operatorname{polylog}(m)} \left(\frac bm\right)^{2/3}. \] Set $\bar k=C_1\log^4m$ to dominate all relevant base dimensions, pad each block, and take $b=\lfloor d/\bar k\rfloor$. Then $b\ge1$, the product uses at most $d$ parameters, and its Bayes bound is $\widetilde\Omega((d/m)^{2/3})$. Some deterministic $\theta$ attains this average, proving \eqref{eq:offline-lower}.
 
 \end{document}
