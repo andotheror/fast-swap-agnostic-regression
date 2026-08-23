@@ -56,9 +56,7 @@ online learning, swap regret, calibration, contextual regret, online square-loss
 
 ## Files
 
-- `main.pdf`
-- `main.tex`
-- `references.bib`
-- `aistats2027.sty`
-- `fancyhdr.sty`
-- `main.pdf.ots`, `README.md.ots` OpenTimestamps priority proofs
+- `main_old_2026-08-04.pdf`, the paper as first published, with its OpenTimestamps proof `main_old_2026-08-04.pdf.ots`.
+- `main.pdf`, the current version.
+- source: `aistats2027.sty`, `main.tex`, `references.bib`.
+- also: `main.bbl`.
