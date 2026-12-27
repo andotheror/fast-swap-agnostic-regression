@@ -4,7 +4,7 @@ Can an online regression algorithm compete with a separate predictor for every v
 
 Keywords: online regression, swap regret, calibration, multiclass forecasting, proper losses
 
-[Paper](main.pdf) | [Publication page](https://andotheror.github.io/p/fast-swap-agnostic-regression.html) | [DOI](https://doi.org/10.5281/zenodo.25617274) | [Archived PDF](main_old_2026-08-04.pdf)
+[Paper](main.pdf) | [Publication page](https://andotheror.github.io/p/fast-swap-agnostic-regression.html) | [DOI](https://doi.org/10.5281/zenodo.25687740) | [Archived PDF](main_old_2026-08-04.pdf)
 
 ## Files
 

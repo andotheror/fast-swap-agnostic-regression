@@ -107,7 +107,16 @@ infinite class can be handled by sequential complexity or a second-order weak
 learner, and whether the offset objective can be optimized by an oracle. We
 answer both questions through ordinary online square-loss regression.
 
-For recalibration, \citet[Section~7]{hu2026optimal} already use quadratic tests and a square-loss exponential-weights aggregator in each prediction bin. Our reduction treats contextual hypothesis swaps and allows an arbitrary online regression learner in each bin, so the regret can depend on the complexity of an infinite class.
+The core of our upper bound has a finite-class precursor. For recalibration of
+a given predictor, \citet[Section~7]{hu2026optimal} run one square-loss
+aggregation algorithm for every forecast value, update only the one for the
+realized forecast, and use the same quadratic identity. With a linear program
+that selects the forecast, they bound their quadratic objective by a multiple
+of $T/N^2+N\log(T|\mathcal F|)$ for a finite test class $\mathcal F$. We replace
+the finite aggregation by an arbitrary online regression method and compare
+with hypotheses chosen separately for each forecast value. This gives rates
+for infinite classes, bounds that hold with high probability, a selection rule
+with $O(\log(N+1))$ predictions per context, and matching lower bounds.
 
 \paragraph{Contributions.}
 Our results are as follows.
