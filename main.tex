@@ -20,6 +20,7 @@
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{remark}[theorem]{Remark}
 \newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
 \newcommand{\cH}{\mathcal H}
 \newcommand{\cG}{\mathcal G}
 \newcommand{\cW}{\mathcal W}
@@ -47,28 +48,17 @@ approachability algorithm attains the sharp $\widetilde O(T^{1/3})$ time
 exponent. Extending it to infinite classes and optimizing its offset with an
 oracle were left open.
 
-We give a black-box reduction to online square-loss regression. The algorithm
-maintains one regressor per prediction bucket, locates an adjacent sign crossing
-with logarithmically many oracle queries, and updates only the sampled bucket. A square-loss identity
-preserves the comparator's negative quadratic activity. This yields, for any
-base regret $R$,
-\[
- \SwapReg_T=O\!\left(NR(T/N)+T/N^2\right)
-\]
-up to loss and confidence factors. Logarithmic-regret regression therefore
-retains the $T^{1/3}$ exponent for infinite classes.
+We give a black-box reduction to online square-loss regression. The algorithm keeps one regressor per forecast value, selects a forecast with logarithmically many predictions, and updates only the regressor of the realized forecast. For base regret $R$ and $N$ forecast values, the swap regret is of order $NR(T/N)+T/N^2$ up to loss and confidence factors. Regression with logarithmic regret therefore retains the $T^{1/3}$ exponent for infinite classes.
 
 For half-Brier loss and bounded $d$-parameter linear predictors, constrained
 Online Newton Step gives
-$\widetilde O(T^{1/3}d^{2/3})$ contextual swap regret. A direct sum of
-recalibration instances gives a matching $\Omega(T^{1/3}d^{2/3})$ lower bound for a fixed
-class of pseudodimension $d$. Kernel ridge regression further gives a
+$\widetilde O(T^{1/3}d^{2/3})$ contextual swap regret, and we prove a matching lower bound.
+For predictors with parameters in the Euclidean unit ball, the minimax regret is of order $\min\{T^{1/3}d^{2/3},T^{3/5}\}$ up to logarithms, so the dimension stops mattering at $d\asymp T^{2/5}$. Kernel ridge regression further gives a
 spectrum-adaptive log-determinant bound for bounded RKHS predictors. For every
 sequential-entropy exponent $p>0$, fixed convex classes prove that both nonparametric
-rates are minimax optimal up to logarithmic factors. We also obtain fast
-canonical-link models and an oracle-efficient offline conversion with excess
+rates are minimax optimal up to logarithmic factors. We also obtain an oracle-efficient offline conversion with excess
 $\widetilde O((d/m)^{2/3})$.
-For $K$ outcomes and finite classes we obtain the sharp time exponent $(K-1)/(K+1)$ for both Brier and log loss, even without clipping the comparator probabilities.
+For $K$ outcomes and finite classes we obtain the sharp time exponent $(K-1)/(K+1)$ for both Brier and log loss.
 \end{abstract}
 
 \section{Introduction}
@@ -143,7 +133,7 @@ only one oracle update.
 \item For half-Brier loss and bounded $d$-parameter linear prediction,
 constrained Online Newton Step gives $\widetilde O(T^{1/3}d^{2/3})$. We prove a matching
 $\Omega(T^{1/3}d^{2/3})$ lower bound for a fixed class with pseudodimension
-exactly $d$. This closes the joint time-dimension rate up to logarithms. For
+exactly $d$. That class has parameters of squared norm up to order $d$. When parameters and features both lie in Euclidean unit balls, we show that the minimax rate is $\min\{T^{1/3}d^{2/3},T^{3/5}\}$ up to logarithms (Theorem~\ref{thm:ball}). For
 bounded RKHS predictors, kernel ridge regression gives a polynomial-time bound
 in the log determinant of the realized kernel covariance.
 
@@ -288,6 +278,8 @@ fast log-determinant hypothesis-swap bound in Corollary~\ref{cor:kernel}.
 covered infinite classes, plus a slower offline-oracle-efficient rate for
 binary groups under transductive or separated contexts. This first-order
 objective has the same activity limitation.
+In the offline setting, \citet{okoroafor2026erm} shows that $\widetilde\Theta(d/\varepsilon^3)$ samples are necessary and sufficient for swap multicalibration error $\varepsilon$ with classes of VC dimension $d$, and determines the extra cost of access through an empirical risk minimization oracle. That error is again a first-order quantity.
+\citet{liu2026mixable} obtain regret $\widetilde O(T^{1/3}(\log|\mathcal F|)^{2/3})$ simultaneously for all mixable proper losses, against one comparator for each loss.
 Sample-efficient statistical omniprediction over bounded left-continuous
 proper losses is known via direct ensembling \citep{gibbs2025sample}.
 Multiclass omniprediction is also possible for infinite comparator families
@@ -652,12 +644,7 @@ optimized bound recovers \eqref{eq:linear-upper}. Theorem~\ref{thm:lower}
 shows that its polynomial dependence on $T$ and $d$ is worst-case sharp,
 while \eqref{eq:kernel-upper} retains the finer realized spectrum.
 
-The horizon-dependent choice of $N$ is not essential. A doubling schedule
-restarts all regressors at horizons $1,2,4,\ldots$ and assigns confidence
-proportional to the inverse square of the epoch index. Since every exponent in
-Corollary~\ref{cor:interpolation} is below one, the epoch regrets form a
-geometric series of the same order. The result is an anytime forecaster with
-only lower-order logarithmic confidence terms.
+The choice of $N$ need not use the horizon. Restarting at horizons $1,2,4,\ldots$ with confidence proportional to the inverse square of the epoch index gives an anytime forecaster of the same order, since every exponent in Corollary~\ref{cor:interpolation} is below one.
 
 The construction extends beyond Brier loss. Let
 $r_\ell(q)=-\Delta_\ell(q)$ be the canonical slope of a proper loss and
@@ -728,6 +715,28 @@ pseudodimension and conditioning arguments appear in
 Appendix~\ref{app:lower}. This is also a bounded affine linear class satisfying
 the upper assumptions, with $d$ free coefficients, $d+1$ ambient coordinates,
 unit-norm features, and squared radius $O(d)$.
+
+\paragraph{Unit-norm parameters.}
+Often parameters and features both have norm at most one, and then a dimension-free bound is also available. For $d\ge2$ let
+\[
+ \mathcal B_d=\{x\mapsto\tfrac12(1+\langle w,x\rangle):w\in\R^d,\ \|w\|_2\le1\}
+\]
+on contexts $x\in\R^d$ with $\|x\|_2\le1$.
+
+\begin{theorem}[Euclidean unit ball]
+\label{thm:ball}
+There are universal constants $c,C,T_0>0$ such that, for all $d\ge2$ and $T\ge T_0$, the minimax expected swap regret $V$ of $\mathcal B_d$ under half-Brier loss satisfies
+\[
+ c\min\{T^{1/3}d^{2/3},T^{3/5}\}\le V
+\]
+and
+\[
+ V\le C\min\{T^{1/3}(d\log T)^{2/3},T^{3/5}\}.
+\]
+A polynomial-time forecaster attains the upper bound.
+\end{theorem}
+
+For $d\lesssim T^{2/5}$ the norm constraint does not reduce the worst-case rate, up to logarithms. The reason is that the hard instances only separate hypotheses by gaps of order $(d/T)^{1/3}$, and $d$ such gaps fit into the unit ball as long as $d(d/T)^{2/3}\lesssim1$. For larger $d$ the hardest problem uses only about $T^{2/5}$ directions, and kernel ridge regression with $N\asymp T^{1/5}$ and ridge parameter $\lambda\asymp T^{2/5}$ matches it without logarithms. In particular the exponent $3/5$ is sharp for the unit ball of every infinite-dimensional Hilbert space. The proof is in Appendix~\ref{app:lower}.
 
 \section{Oracle-Efficient Offline Learning}
 \label{sec:offline}
@@ -843,9 +852,7 @@ correlation. It is offset regression, where disagreement with a comparator
 supplies the variance correction needed to realize random prediction levels.
 This explains why logarithmic square-loss regret changes the contextual swap
 rate while first-order multicalibration bounds do not.
-The countable-axis and multiscale-gate lower bounds further show that both
-complexity-interpolation exponents are intrinsic, rather than artifacts of
-bucketing the reduction. For $p>2$, the swap exponent strictly exceeds the
+The lower bounds show that both complexity-interpolation exponents are intrinsic. For $p>2$, the swap exponent strictly exceeds the
 ordinary online-regression exponent $1-1/p$
 \citep{rakhlin2014nonparametric}. The gain comes from letting each realized
 forecast level select a different gate.
@@ -1338,6 +1345,32 @@ $1/2$. Of the labels zero and one, at least one makes the conditional expected
 half-Brier excess nonnegative because their average is
 $\E_t[(p_t-1/2)^2]/2$. Choosing that label before the fresh prediction draw
 preserves the lower bound. This proves Theorem~\ref{thm:lower}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:ball}]
+We begin with the lower bound. In the one-dimensional process with $n$ rounds the value of $s$ is the same in every round. The proof of \citet[Theorem 4.7]{okoroafor2026fast} takes $s=\varepsilon/2$, where $\varepsilon\le(c_1/n)^{1/3}$ for a universal constant $c_1$, so $s\le\frac12(c_1/n)^{1/3}$. Its regret bound $cn^{1/3}$ holds for $n\ge n_0$.
+
+Let $a=\min\{1,(16c_1)^{-2/5}\}$ and $m=\min\{d-1,\lfloor aT^{2/5}\rfloor\}$. For $T\ge T_0$ we have $m\ge1$, and $n=\lfloor T/m\rfloor$ is at least $T/(2m)\ge T^{3/5}/2\ge n_0$. Write the coordinates of $\R^d$ as $e_0,\ldots,e_{d-1}$. In block $j\in\{1,\ldots,m\}$ replace the context $(q,s)$ of the one-dimensional process by
+\[
+ x=\sqrt2(2q-1)e_0+2\sqrt{2m}\,s\,e_j .
+\]
+For $\tau\in\{-1,0,1\}^m$ let
+\[
+ w_\tau=\frac1{\sqrt2}e_0+\frac1{\sqrt{2m}}\sum_{j=1}^m\tau_je_j .
+\]
+Then $\|w_\tau\|_2\le1$ and
+\[
+ \tfrac12(1+\langle w_\tau,x\rangle)=\tfrac12+\tfrac12(2q-1)+\tau_js=q+\tau_js .
+\]
+Since $q\in[1/4,3/4]$, we have $\|x\|_2^2\le\frac12+8ms^2$. This is at most one when $s\le1/(4\sqrt m)$. By $n\ge T/(2m)$, it suffices that $\frac12(2c_1m/T)^{1/3}\le1/(4\sqrt m)$, which is equivalent to $m^{5/2}\le T/(16c_1)$ and holds by the choice of $a$.
+
+A selector may choose a different $\tau$ for every forecast value, and the coordinates of $\tau$ are free. As in the proof of Theorem~\ref{thm:lower}, the swap regret is therefore at least the sum of the swap regrets of the $m$ blocks, and conditioning at the start of each block gives expected regret at least $cmn^{1/3}\ge cm^{2/3}T^{1/3}/2$. On the remaining rounds present $x=0$, where all hypotheses predict $1/2$, and choose the label as before. Finally $m\ge\frac12\min\{d,aT^{2/5}\}$ gives the claimed order.
+
+For the upper bound, apply Corollary~\ref{cor:linear-upper} with the constant added as a feature, which gives $O(T^{1/3}(d\log T)^{2/3}+\log(1/\delta))$. For the dimension-free bound use the feature map $\psi(x)=(1,x)/\sqrt2$, for which $\kappa=1$. The hypothesis with parameter $w$ is $\langle(1,w)/\sqrt2,\psi(x)\rangle$, so $B=1$ suffices. Since $\log\det(I+M)\le\operatorname{tr}M$ and $\operatorname{tr}C_T\le T$, we have $\Gamma_T(\lambda(N+1))\le T/(\lambda(N+1))$. With $\lambda=\sqrt{T/(N+1)}$ the bound \eqref{eq:kernel-upper} is at most
+\[
+ \sqrt{T(N+1)}+\frac{8T}{N^2}+4\log\frac1\delta .
+\]
+The choice $N=\lceil T^{1/5}\rceil$ gives $O(T^{3/5}+\log(1/\delta))$. Both bounds hold with probability at least $1-\delta$ for a forecaster that does not depend on $\delta$. Integrating over $\delta$ gives the bounds in expectation, and the forecaster uses whichever is smaller for the given $d$ and $T$.
+\end{proof}
 
 \section{Sequential-Entropy Lower-Bound Details}
 \label{app:entropy-lower}
