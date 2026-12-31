@@ -31,7 +31,7 @@
 \newcommand{\Pdim}{\operatorname{Pdim}}
 
 \ifdefined\hypersetup\hypersetup{pdfauthor={},pdfsubject={Preprint}}\fi
-\begin{document}
+\begin{document}\runningtitle{Fast Swap-Agnostic Regression}
 
 \twocolumn[
 \aistatstitle{Fast Swap-Agnostic Regression}
@@ -58,7 +58,7 @@ spectrum-adaptive log-determinant bound for bounded RKHS predictors. For every
 sequential-entropy exponent $p>0$, fixed convex classes prove that both nonparametric
 rates are minimax optimal up to logarithmic factors. We also obtain an oracle-efficient offline conversion with excess
 $\widetilde O((d/m)^{2/3})$.
-For $K$ outcomes and finite classes we obtain the sharp time exponent $(K-1)/(K+1)$ for both Brier and log loss.
+For $K$ outcomes the sharp finite-class exponent is $(K-1)/(K+1)$ for Brier and log loss. We also handle infinite classes without enumerating a simplex grid.
 \end{abstract}
 
 \section{Introduction}
@@ -863,80 +863,11 @@ regressor states, although it queries only logarithmically many and updates
 one, and the direct historical conversion stores $m$ states. Third, the
 generic proper-loss theorem requires a square-loss oracle for the induced
 canonical-slope class. Efficient oracles need not exist for arbitrary
-nonlinear hypothesis classes. Appendix~\ref{app:multi} handles finite classes with multiclass outcomes. An efficient infinite-class extension in that setting remains open.
+nonlinear hypothesis classes. Appendix~\ref{app:multi} handles finite classes with multiclass outcomes. Theorem~\ref{thm:multioracle} extends this to online regression oracles, with a sharp dimension transition for an affine class. The matching example permits a varying baseline.
 
 \bibliography{references}
 
-\section*{Checklist}
-\begin{enumerate}
-\item For all models and algorithms presented, check if you include:
-\begin{enumerate}
-\item A clear description of the mathematical setting, assumptions, algorithm,
-and/or model. \textbf{Yes.} Sections 2--6 define the protocol, comparator,
-oracles, online algorithm, and historical predictor.
-\item An analysis of the properties and complexity (time, space, sample size)
-of any algorithm. \textbf{Yes.} Sections 3, 4, and 6 give regret, runtime, query,
-storage, and sample bounds.
-\item (Optional) Anonymized source code, with specification of all dependencies,
-including external libraries. \textbf{Not Applicable.} This is a theoretical
-paper and no claim depends on software.
-\end{enumerate}
-
-\item For any theoretical claim, check if you include:
-\begin{enumerate}
-\item Statements of the full set of assumptions of all theoretical results.
-\textbf{Yes.} The assumptions appear in the theorem statements and immediately
-preceding setup.
-\item Complete proofs of all theoretical results. \textbf{Yes.} Main-text proofs
-and Appendices A--H prove the stated results.
-\item Clear explanations of any assumptions. \textbf{Yes.} Sections 2 and 7
-explain the adversary, oracle, boundedness, projection, and storage restrictions.
-\end{enumerate}
-
-\item For all figures and tables that present empirical results, check if you
-include:
-\begin{enumerate}
-\item The code, data, and instructions needed to reproduce the main experimental
-results (either in the supplemental material or as a URL). \textbf{Not
-Applicable.} There are no empirical results.
-\item All the training details (e.g., data splits, hyperparameters, how they were
-chosen). \textbf{Not Applicable.}
-\item A clear definition of the specific measure or statistics and error bars
-(e.g., with respect to the random seed after running experiments multiple
-times). \textbf{Not Applicable.}
-\item A description of the computing infrastructure used. \textbf{Not
-Applicable.}
-\end{enumerate}
-
-\item If you are using existing assets (e.g., code, data, models) or
-curating/releasing new assets, check if you include:
-\begin{enumerate}
-\item Citations of the creator if your work uses existing assets. \textbf{Not
-Applicable.}
-\item The license information of the assets, if applicable. \textbf{Not
-Applicable.}
-\item New assets either in the supplemental material or as a URL, if applicable.
-\textbf{Not Applicable.}
-\item Information about consent from data providers/curators. \textbf{Not
-Applicable.}
-\item Discussion of sensible content if applicable, e.g., personally
-identifiable information or offensive content. \textbf{Not Applicable.}
-\end{enumerate}
-
-\item If you used crowdsourcing or conducted research with human subjects, check
-if you include:
-\begin{enumerate}
-\item The full text of instructions given to participants and screenshots.
-\textbf{Not Applicable.}
-\item Descriptions of potential participant risks, with links to Institutional
-Review Board (IRB) approvals if applicable. \textbf{Not Applicable.}
-\item The estimated hourly wage paid to participants and the total amount spent
-on participant compensation. \textbf{Not Applicable.}
-\end{enumerate}
-\end{enumerate}
-
-\clearpage
-\appendix
+\clearpage\appendix
 
 \section{Multiclass outcomes and logarithmic loss}
 \label{app:multi}
@@ -1006,6 +937,69 @@ Let $W_{ji}$ use the true cell index instead. Independence and the bounded secon
 \]
 If $L\le c_1^2mJn/8$, the comparator gain alone is at least a constant times $mJ$ in expectation. Otherwise the learner's excess is at least a constant times $mJ$, because $n\rho^2$ is bounded below. The possible comparator penalty is at most $c^2 mJ/8$. Choosing $c$ small proves the claim in both cases. For half-Brier use $h_\sigma=v_i+s\sigma_j(e_1-e_K)$ with $c\le1/(4K)$. Use $X=(e_1-e_K)^\top(e_y-v_i)$, whose variance is bounded below for fixed $K$. The penalty is $s^2$ and a decoding mistake costs at least $\rho^2/(8K)$ in expectation. The same argument applies with constants depending on $K$.
 
+
+\subsection{Multiclass regression without grid enumeration}
+\label{app:multioracle}
+
+The preceding finite game also works when the comparator class is accessible only through an online learner. A large grid need never be stored. This matters even for an efficient base learner, since the outcome dimension appears in the exponent of the grid size.
+
+\begin{theorem}
+\label{thm:multioracle}
+Suppose an online predictor for one of the losses above has pathwise regret $R(n)$ against $\cH$ after every $n$ rounds, with strictly positive predictions for log loss, for a nonnegative concave nondecreasing bound with $R(0)=0$. Use either log or half-Brier loss. For $0<r\le1$, let $N$ be the size of the positive grid above. There is a randomized forecaster with expected hypothesis-swap regret at most
+\[
+38Tr^2+NR(T/N).
+\]
+With probability at least $1-\delta$ it suffices to add $2\log(1/\delta)$. The forecaster keeps at most $T$ copies of the online predictor and takes polynomially many elementary operations (including square roots and exponentials) and prediction calls in $T,K,1/r$, independently of $N$.
+\end{theorem}
+
+\begin{proof}
+In a round let $q_p$ be the current base prediction for bucket $p$ given the context. An unused bucket starts from the initial predictor. Consider the vector
+\[
+a_p(y)=\exp\{(\ell(p,y)-\ell(q_p,y))/2\}.
+\]
+For log loss this is $\sqrt{q_p(y)/p_y}$. For every label distribution $v$ we can round its square roots as above to obtain a row with $v^\top a_p\le e^{18r^2}$. Only that row needs to be queried. All entries are bounded by $H=3\sqrt K/r$, since $p_y\ge r^2/(4K)$.
+
+For clarity, run the following inner procedure afresh in every round. Start at the uniform distribution $v_1$. At step $i$ obtain the rounded row $p_i$ for $v_i$ and project $v_i+\gamma a_{p_i}$ onto the simplex to get $v_{i+1}$. Use $\gamma=r^2/(KH^2)$ and $L=\lceil2KH^2/r^4\rceil$ steps. For every vertex $e_y$, comparing squared distances to that vertex before and after projection gives
+\[
+\frac1L\sum_i(e_y-v_i)^\top a_{p_i}
+\le\frac1{\gamma L}+\frac{\gamma KH^2}2\le r^2.
+\]
+Thus a uniform draw from the $L$ rows has conditional expected factor at most $e^{18r^2}+r^2\le e^{19r^2}$ against each label. The inner procedure makes no updates to base learners. Only the realized forecast starts or updates a persistent copy. Grid points can be keyed by the reduced integer ratios of their squared coordinates before normalization.
+
+The product of realized factors therefore has expectation at most $e^{19Tr^2}$. Twice its logarithm is the cumulative loss relative to the base predictions. The base predictors in turn lose at most $\sum_p R(n_p)\le NR(T/N)$ relative to any assignment of hypotheses, where $n_p$ counts uses of $p$. Jensen's and Markov's inequalities give the claims.
+\end{proof}
+
+\paragraph{A sharp dimension transition.}
+For fixed $K$ let inputs be $(v,z)$ where $v$ is an interior label distribution and $z\in\R^d$ satisfies $\|z\|_2\le\min(v_1,v_K)/2$. Consider the affine probabilities
+\[
+h_\theta(v,z)=v+(\theta^\top z)(e_1-e_K),\qquad \|\theta\|_2\le1.
+\]
+The norm restriction on $z$ controls relative changes even near the simplex boundary. No positive uniform floor on $v$ is needed.
+
+\begin{corollary}
+For either log or half-Brier loss, the minimax expected hypothesis-swap regret of this class is, up to logarithms and factors depending only on $K$,
+\[
+\min\left\{T^{D/(D+2)}d^{2/(D+2)},\ T^{(D+2)/(D+4)}\right\}.
+\]
+The upper bound is efficient. Both losses can be covered simultaneously.
+\end{corollary}
+\begin{proof}
+The losses are exp-concave with an absolute parameter on the unit ball: for log loss the exponential of the negative loss is affine, and for half-Brier its Hessian test follows from $\|h_\theta-e_y\|_2^2\le2$ by taking parameter $1/2$. The log gradient has norm at most one since the two affected probabilities stay above half their baselines. The half-Brier gradient is bounded as well. Online Newton Step therefore gives $R(n)=O(d\log(1+n))$ \citep{hazan2007logarithmic}. Projected gradient descent with step sizes $1/\sqrt n$ gives $R(n)=O(\sqrt n)$ by summing the squared-distance inequality. Apply Theorem~\ref{thm:multioracle} with $r=(d/T)^{1/(D+2)}$ when $d\le T^{2/(D+4)}$ and $r=T^{-1/(D+4)}$ otherwise.
+
+For simultaneity keep separate predictors and products for the two losses, and use the mean of the two row vectors weighted by their current products. The same rounded row controls both expectations against $v$, hence their weighted mean. Now the sum of products has expectation at most $2e^{19Tr^2}$, costing only $2\log 2$ extra in expectation for each loss.
+
+For the lower bound in the decoding argument above take
+\[
+m=\min\{d,\lfloor T^{2/(D+4)}\rfloor\}.
+\]
+Then $n\ge (T/m)^{2/(D+2)}/2\ge m/2$. Use the same laws $v_i$, each coordinate at least $1/(2K)$, and contexts $(v_i,s\sqrt m\,e_j)$ with $s=c_K/\sqrt n$. Choose $\theta_j=\sigma_j/\sqrt m$ for $j\le m$ and zero elsewhere. With $c_K$ sufficiently small these contexts are admissible, and these parameters realize the half-Brier comparators above. Use $z=0$ for padding.
+
+For log loss the comparator gain over the truth in one cell is $\log(1+s\sigma_j X)$ where
+\[
+X=\mathbf 1_{\{y=1\}}/v_{i,1}-\mathbf 1_{\{y=K\}}/v_{i,K}.
+\]
+This score is centered, has variance at least two and is bounded by $2K$. The gain is at least $s\sigma_j X-4K^2s^2$. The same martingale argument applies since the score uses the true cell law, regardless of the decoded index. Thus both lower bounds are of order at least $mJ$ with constants depending on $K$, giving the claimed transition.
+\end{proof}
 
 \section{Proper-Loss and Offset Details}
 \label{app:proper}
